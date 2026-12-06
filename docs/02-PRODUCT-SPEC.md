@@ -14,6 +14,7 @@ Owners: PM (requirements) · CTO (architecture)
 | F8 | Saved devices, auto-reconnect | Last device reconnects on launch |
 | F9 | Widget + quick-settings tile | Keys work without opening the app |
 | F10 | Unsupported device message (Vega OS, etc.) | Clear message, no crash |
+| F11 | Forget device / Clear all data (D-013) | Removes the device, its keys and certs; "Clear all" leaves no app data behind |
 
 ## Protocols
 **Android TV Remote v2**: mDNS `_androidtvremote2._tcp`. Pairing is on TLS :6467 and control on TLS :6466, using a self-signed client cert (RSA-2048) kept in Keystore. Messages are varint-length-prefixed protobuf. Pairing secret = SHA-256(client mod+exp, server mod+exp, last 4 hex chars of the code); the first byte must match the code. Control flow: Configure → SetActive → KeyInject. Answer Ping to keep the connection alive, and use IME messages for text.
@@ -30,3 +31,9 @@ INTERNET, ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE, CHANGE_WIFI_MULTICAST_STATE, 
 
 ## Non-functional
 Crash-free ≥99.5%, cold start ≤1.5 s, APK ≤15 MB, TalkBack labels on every control, 48dp touch targets, works offline (LAN only).
+
+## Privacy engineering (D-010 to D-014)
+- Backup: use `dataExtractionRules` and `fullBackupContent` to exclude the device DB, pairing certs and the ADB key from cloud backup and device transfer.
+- Fire TV setup screen: "Fire TV connections aren't encrypted. Use only on a home network you trust."
+- Purchases: the Play Billing Library acknowledges and verifies them on the device. No backend.
+- No crash or analytics SDK in v1. Adding one later needs G2 + G3 + G5.

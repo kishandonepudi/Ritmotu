@@ -76,3 +76,8 @@ Pairing success rate (from the QA lab), crash-free rate, ANR rate, p95 latency, 
 | D-007 | Private GitHub repo in a company-owned org + GitHub Actions | 2026-12-06 |
 | D-008 | Phase 1 devices: 1 Google TV, 1 Android TV, 1 Fire TV (Fire OS 7/8, no Vega OS) | 2026-12-06 |
 | D-009 | Trademark: knockout → full search → file IN, US, EU (cl. 9, 42) + Play name check | 2026-12-06 |
+| D-010 | Fire TV ADB traffic is not encrypted: disclose it in the policy and terms, and show a one-line warning in the Fire TV setup screen | 2026-12-06 |
+| D-011 | Exclude pairing keys and saved devices from Android Auto Backup | 2026-12-06 |
+| D-012 | Play Billing purchases are verified on the device only; no server (in line with D-001) | 2026-12-06 |
+| D-013 | Scope addition (G1): F11 "Forget device / Clear all data" | 2026-12-06 |
+| D-014 | No crash or analytics SDK in v1; use Play Console vitals only. Data Safety form uses Variant A | 2026-12-06 |

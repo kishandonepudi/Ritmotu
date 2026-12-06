@@ -25,3 +25,6 @@ Fire TV (Fire OS 7/8) does not offer the Android TV Remote v2 service. The only 
 - − Developer options can be reset by Fire OS updates, so the app must detect that and send the user back to the wizard.
 - − ADB is a powerful channel. The allow-list is a security boundary and any change to it needs a Security review.
 - Legal: store-listing copy must explain why Developer options are needed and must not imply that Amazon endorses the app (G5).
+
+## Addendum (CEO D-010, 2026-12-06)
+ADB/TCP is cleartext. The setup flow must show the unencrypted-network warning from the product spec (Privacy engineering section), and the privacy policy and terms disclose it.
