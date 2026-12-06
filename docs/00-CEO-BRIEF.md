@@ -83,3 +83,7 @@ Pairing success rate (from the QA lab), crash-free rate, ANR rate, p95 latency, 
 | D-014 | No crash or analytics SDK in v1; use Play Console vitals only. Data Safety form uses Variant A | 2026-12-06 |
 | D-015 | License exception: official Google Play SDKs (Billing only) allowed despite being closed source | 2026-12-06 |
 | D-016 | Drop androidx security-crypto; use Android Keystore + Google Tink (Apache-2.0) for encrypted storage. Amend ADR-0001 | 2026-12-06 |
+| D-017 | applicationId = `com.ritmotu.tvremote` (permanent; no domain needed; Kotlin namespace stays `com.ritmotu.*`). Register a matching domain after trademark clearance | 2026-12-06 |
+| D-018 | CEO pre-approves all planned phases (G1 within roadmap, G2/G4 for routine items); Claude decides safe calls and logs them here. Still human-only: push/publish, G6 merge on GitHub, G7 release, signing, counsel, license choice, brand identity changes | 2026-12-06 |
+| D-019 | Build step must also compile test sources (`assembleDebugAndroidTest`). Instrumented tests run on a phone AVD (TV AVD optional) | 2026-12-06 |
+| D-020 | Token economy is mandatory for all agents and coordinator (see CLAUDE.md 8b and each agent file) | 2026-12-06 |

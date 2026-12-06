@@ -35,7 +35,7 @@ Ritmotu controls Android TV / Google TV (ATV Remote v2) and Fire TV (ADB) device
   enum class RemoteKey { UP, DOWN, LEFT, RIGHT, OK, BACK, HOME, MENU, VOL_UP, VOL_DOWN, MUTE, POWER, PLAY_PAUSE, REWIND, FAST_FORWARD }
   ```
   `RemoteKey` covers the F5 key list exactly. Each protocol module maps it to its own key codes.
-- **Storage:** DataStore for preferences and saved devices. Pairing certs and keys go in Android Keystore, or in EncryptedFile when Keystore cannot hold the format.
+- **Storage:** DataStore for preferences and saved devices. Pairing certs and keys go in Android Keystore, or are encrypted with Google Tink under a Keystore-held master key when Keystore cannot hold the format (D-016).
 - **Serialization:** protobuf-lite (ATV v2). Its schema is our own `.proto`, written from public protocol documentation, with no copied proprietary code.
 - **Build tooling:** Gradle Kotlin DSL; `gradle/libs.versions.toml` version catalog as the only place for versions; convention plugins in `build-logic/` (android-library, compose, hilt, quality); JDK 17 toolchain; ktlint (via `org.jlleitschuh.gradle.ktlint`) and detekt with zero warnings and a shared `config/detekt.yml`; Android Lint with `warningsAsErrors`; Gradle configuration cache on; R8 full mode on release.
 
@@ -48,3 +48,4 @@ Ritmotu controls Android TV / Google TV (ATV Remote v2) and Fire TV (ADB) device
 
 ## Addendum (CEO D-016, 2026-12-06)
 Encrypted storage uses Android Keystore + Google Tink (Apache-2.0), not `androidx.security:security-crypto`.
+Clarification (CTO, RIT-002 review, 2026-12-06): `app` may also depend on `core-data`, `core-discovery` and `core-protocol-*`, but only to wire Hilt bindings. It holds no protocol logic, and features still never depend on `core-protocol-*`.

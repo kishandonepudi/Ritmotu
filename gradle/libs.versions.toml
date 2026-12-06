@@ -1,0 +1,66 @@
+# Single source of truth for every version (ADR-0001).
+[versions]
+agp = "9.5.3"
+# Hilt 2.61 reads Kotlin metadata only up to 2.4; bump when Hilt supports 2.5.
+kotlin = "2.4.21"
+ksp = "2.3.15"
+hilt = "2.61"
+# 2026.11.01+ (Compose 1.13) needs compileSdk 37.1; bump together with the SDK platform.
+composeBom = "2026.09.00"
+activityCompose = "1.13.0"
+coreKtx = "1.19.1"
+detekt = "1.23.8"
+detektKotlin = "2.0.21"
+ktlintGradle = "14.2.0"
+ktlint = "1.8.0"
+kover = "0.9.11"
+androidxTestExtJunit = "1.3.0"
+androidxTestRunner = "1.7.0"
+
+# Android SDK levels (read by build-logic).
+minSdk = "26"
+compileSdk = "37"
+# Current Google Play target API requirement (re-check at every SDK bump, see spec "Permissions").
+targetSdk = "36"
+jvmTarget = "17"
+
+[libraries]
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
+androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
+hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
+hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
+androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestExtJunit" }
+androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestRunner" }
+
+# build-logic (compileOnly; plugins are put on the classpath by the root build file)
+android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
+kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
+compose-gradlePlugin = { group = "org.jetbrains.kotlin", name = "compose-compiler-gradle-plugin", version.ref = "kotlin" }
+ksp-gradlePlugin = { group = "com.google.devtools.ksp", name = "symbol-processing-gradle-plugin", version.ref = "ksp" }
+hilt-gradlePlugin = { group = "com.google.dagger", name = "hilt-android-gradle-plugin", version.ref = "hilt" }
+detekt-gradlePlugin = { group = "io.gitlab.arturbosch.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }
+ktlint-gradlePlugin = { group = "org.jlleitschuh.gradle", name = "ktlint-gradle", version.ref = "ktlintGradle" }
+kover-gradlePlugin = { group = "org.jetbrains.kotlinx", name = "kover-gradle-plugin", version.ref = "kover" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
+
+# Convention plugins (build-logic)
+ritmotu-android-application = { id = "ritmotu.android.application" }
+ritmotu-android-library = { id = "ritmotu.android.library" }
+ritmotu-android-compose = { id = "ritmotu.android.compose" }
+ritmotu-android-hilt = { id = "ritmotu.android.hilt" }
+ritmotu-quality = { id = "ritmotu.quality" }

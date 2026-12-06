@@ -23,7 +23,7 @@ Owners: PM (requirements) · CTO (architecture)
 
 ## Architecture
 Clean architecture, MVVM, Hilt, Coroutines/Flow.
-Modules: `app`, `core-ui` (theme/tokens), `core-discovery`, `core-protocol-atv`, `core-protocol-adb`, `core-data` (DataStore + EncryptedFile), `feature-devices`, `feature-remote`, `feature-settings`.
+Modules: `app`, `core-ui` (theme/tokens), `core-discovery`, `core-protocol-atv`, `core-protocol-adb`, `core-data` (DataStore + Android Keystore + Tink), `feature-devices`, `feature-remote`, `feature-settings`.
 Shared interface: `TvConnection { connect(); send(key: RemoteKey); sendText(s); state: StateFlow }`.
 
 ## Permissions (no others without gate G3)

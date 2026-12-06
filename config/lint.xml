@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- Version bumps are handled by Dependabot on the catalog (ADR-0003), not by a failing build. -->
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+    <!-- targetSdk follows the current Google Play requirement, not the newest SDK (spec "Permissions"). -->
+    <issue id="OldTargetApi" severity="ignore" />
+    <!-- TEMPORARY: the app icon arrives in RIT-005. RIT-005 must delete this line. -->
+    <issue id="MissingApplicationIcon" severity="ignore" />
+</lint>

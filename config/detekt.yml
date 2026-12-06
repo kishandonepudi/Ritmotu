@@ -1,0 +1,23 @@
+# Shared detekt config (ADR-0001). Builds on the default config; only overrides live here.
+build:
+  maxIssues: 0
+
+config:
+  validation: true
+  warningsAsErrors: true
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated:
+      - 'Composable'
+
+complexity:
+  LongParameterList:
+    ignoreDefaultParameters: true
+    ignoreAnnotated:
+      - 'Composable'
+
+style:
+  UnusedPrivateMember:
+    ignoreAnnotated:
+      - 'Preview'

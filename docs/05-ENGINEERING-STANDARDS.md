@@ -10,7 +10,7 @@ Kotlin (latest stable), Compose + Material 3, Hilt, Coroutines/Flow, DataStore, 
 - Public APIs get KDoc. Strings live in resources; no hard-coded UI text.
 
 ## Pipeline order (strict, saves time and tokens)
-1. **Build**: the author implements and runs `./gradlew assembleDebug lint detekt ktlintCheck`. It must be green.
+1. **Build**: the author implements and runs `./gradlew assembleDebug assembleDebugAndroidTest lint detekt ktlintCheck`. It must be green.
 2. **Code review**: a reviewer agent and a human review the diff. They read it only; nothing is run.
 3. **Fix**: the author fixes every review comment, and the reviewer re-checks only the changed lines.
 4. **Build again**: CI is green on the fixed commit.
