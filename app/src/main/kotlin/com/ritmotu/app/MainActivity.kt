@@ -3,7 +3,7 @@ package com.ritmotu.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import com.ritmotu.app.ui.PlaceholderScreen
+import com.ritmotu.app.ui.RemoteScreen
 import com.ritmotu.core.ui.theme.RitmotuTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             RitmotuTheme {
-                PlaceholderScreen()
+                RemoteScreen()
             }
         }
     }
