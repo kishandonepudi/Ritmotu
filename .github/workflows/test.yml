@@ -1,0 +1,142 @@
+# ADR-0003 step 3/4 + D-019. Runs only after human approval of a head SHA whose `build` is green.
+# Publishes commit status `tests` (required check) on the head SHA. A new push = new SHA = no `tests`
+# status, and branch protection dismisses the stale approval, so the order is re-enforced.
+# Re-run after a gate miss (e.g. approved before build finished): Actions > test > Run workflow > PR number.
+name: test
+
+on:
+  pull_request_review:
+    types: [submitted]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "PR number"
+        required: true
+        type: number
+
+permissions:
+  contents: read
+# No workflow-level concurrency: a later non-approval review must not cancel a running test.
+
+jobs:
+  gate:
+    if: github.event_name == 'workflow_dispatch' || github.event.review.state == 'approved'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      checks: read # read the `build` check run
+      pull-requests: read
+      statuses: write
+    outputs:
+      head_sha: ${{ steps.check.outputs.head_sha }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+        run: |
+          set -euo pipefail
+          pr_json=$(gh api "repos/$REPO/pulls/$PR")
+          [ "$(jq -r .state <<<"$pr_json")" = "open" ] || { echo "::error::PR #$PR is not open"; exit 1; }
+          head=$(jq -r .head.sha <<<"$pr_json")
+          # (a) `build` check run from GitHub Actions succeeded on the current head SHA.
+          build=$(gh api "repos/$REPO/commits/$head/check-runs?check_name=build&filter=latest" \
+            --jq '[.check_runs[] | select(.app.slug == "github-actions")] | sort_by(.started_at) | last | .conclusion // "missing"')
+          [ "$build" = "success" ] || { echo "::error::build on $head is '$build', not success"; exit 1; }
+          # (b) the latest human approval is for that same head SHA.
+          approved=$(gh api --paginate "repos/$REPO/pulls/$PR/reviews" \
+            --jq '.[] | select(.state == "APPROVED" and .user.type == "User") | .commit_id' | tail -n 1)
+          [ "$approved" = "$head" ] || { echo "::error::latest approval is for '${approved:-none}', head is $head"; exit 1; }
+          echo "head_sha=$head" >> "$GITHUB_OUTPUT"
+          gh api -X POST "repos/$REPO/statuses/$head" -f state=pending -f context=tests \
+            -f description="Approved + build green; tests running" \
+            -f target_url="$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID" > /dev/null
+
+  unit:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.gate.outputs.head_sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - run: ./gradlew testDebugUnitTest koverVerify --console=plain
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-test-reports
+          path: "**/build/reports/tests/**"
+          if-no-files-found: ignore
+          retention-days: 14
+
+  instrumented:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include: # phone AVD per D-019: minSdk + latest
+          - api-level: 26
+            target: default
+          - api-level: 36
+            target: google_apis
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.gate.outputs.head_sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: ./gradlew connectedDebugAndroidTest --console=plain
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-test-reports-api${{ matrix.api-level }}
+          path: "**/build/reports/androidTests/**"
+          if-no-files-found: ignore
+          retention-days: 14
+
+  report:
+    needs: [gate, unit, instrumented]
+    if: always() && needs.gate.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ needs.gate.outputs.head_sha }}
+          OK: ${{ needs.unit.result == 'success' && needs.instrumented.result == 'success' }}
+        run: |
+          set -euo pipefail
+          if [ "$OK" = "true" ]; then state=success; desc="Unit + Kover + instrumented green"
+          else state=failure; desc="Tests failed: back to fix step"; fi
+          gh api -X POST "repos/$REPO/statuses/$HEAD_SHA" -f state=$state -f context=tests \
+            -f description="$desc" \
+            -f target_url="$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID" > /dev/null

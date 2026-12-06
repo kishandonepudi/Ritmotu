@@ -1,0 +1,26 @@
+# gitleaks config (used by build.yml). Default rules plus Android signing material.
+title = "Ritmotu gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "android-keystore-password"
+description = "Keystore/key password in Gradle or properties files"
+regex = '''(?i)(store|key)_?password\s*[=:]\s*["']?[^\s"'$]{4,}'''
+path = '''(?i)\.(gradle|kts|properties)$'''
+keywords = ["password"]
+
+[[rules]]
+id = "base64-keystore"
+description = "Base64-encoded Java keystore (JKS/PKCS12 magic)"
+regex = '''(/u3\+7Q|MIIK|MIIJ)[A-Za-z0-9+/=]{200,}'''
+keywords = ["/u3+7q", "miik", "miij"]
+
+[allowlist]
+description = "Build outputs and local-only files are ignored, not committed"
+paths = [
+  '''(^|/)build/''',
+  '''(^|/)\.gradle/''',
+  '''(^|/)local\.properties$''',
+]

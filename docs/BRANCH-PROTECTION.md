@@ -29,6 +29,7 @@ Owner: release-devops · Source: ADR-0003 · Applied by: a human org/repo admin 
   - Require status checks to pass: **on**
     - Require branches to be up to date before merging: **on**
     - Required checks: **`build`**, **`tests`** (add after RIT-003 has run once, so the names exist)
+    - For each of the two checks, set the expected source to the **GitHub Actions** app, not "any source", so no other app or token can satisfy them. `tests` is a commit status that `test.yml` posts with `GITHUB_TOKEN`, so GitHub Actions is its source.
   - Block force pushes: **on**
 
 If using classic branch protection instead of rulesets, apply the same values and also tick

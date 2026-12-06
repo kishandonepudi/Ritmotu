@@ -87,3 +87,4 @@ Pairing success rate (from the QA lab), crash-free rate, ANR rate, p95 latency, 
 | D-018 | CEO pre-approves all planned phases (G1 within roadmap, G2/G4 for routine items); Claude decides safe calls and logs them here. Still human-only: push/publish, G6 merge on GitHub, G7 release, signing, counsel, license choice, brand identity changes | 2026-12-06 |
 | D-019 | Build step must also compile test sources (`assembleDebugAndroidTest`). Instrumented tests run on a phone AVD (TV AVD optional) | 2026-12-06 |
 | D-020 | Token economy is mandatory for all agents and coordinator (see CLAUDE.md 8b and each agent file) | 2026-12-06 |
+| D-021 | CI: gate job may use `checks: read`; reports as artifacts (no GHAS); RIT-003 318 lines accepted | 2026-12-06 |
