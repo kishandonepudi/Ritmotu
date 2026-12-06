@@ -74,3 +74,6 @@ Listed for completeness. They do not create in-app notice obligations, but their
 
 ---
 Full license texts: Apache-2.0 https://www.apache.org/licenses/LICENSE-2.0 · BSD-3-Clause https://opensource.org/license/bsd-3-clause · OFL-1.1 https://openfontlicense.org
+
+## Reference implementations (no code included)
+Protocol behaviour was studied, never copied, from: tronikos/androidtvremote2 (Apache-2.0), louis49/androidtv-remote (MIT), Home Assistant androidtv_remote (Apache-2.0). See docs/legal/atv-provenance.md.
