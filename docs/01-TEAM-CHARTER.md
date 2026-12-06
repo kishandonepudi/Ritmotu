@@ -88,7 +88,7 @@ If an agent is blocked, it sets `Status: BLOCKED`, names the decision it needs a
 | G4 Brand | CEO + Brand owner | Any logo, color, name or tagline change |
 | G5 Legal text | Legal owner (and outside counsel where noted) | Privacy policy, terms, disclaimers, store listing claims |
 | G6 Merge to `main` | 1 human reviewer + green CI | Every PR |
-| G7 Release | Release owner + CEO | Every Play Store track promotion |
+| G7 Release | Release owner + CEO | Every Play Store track promotion (after the D-025 cleanup) |
 
 ## 7. Operating rhythm
 - **Daily (async):** each agent posts a status note: Done / Next / Blocked.

@@ -38,3 +38,10 @@ Permissions/SDK/data change: none | describe (needs G3)
 
 ## Release
 SemVer, `versionCode = major*10000+minor*100+patch`. Play App Signing, with the upload key kept in CI secrets. Tracks: internal → closed → production staged 10/50/100%. Halt the rollout if the crash-free rate drops below 99.5%.
+
+## Pre-release cleanup (mandatory, D-025)
+Before every release tag (G7), with no agent or build running:
+1. `powershell -File scripts/cleanup.ps1 -DryRun` and check the list.
+2. `powershell -File scripts/cleanup.ps1`. This removes project build/.gradle/.kotlin outputs, Claude temp files and tool outputs older than 24 h, and Gradle daemon logs. Add `-Deep` to also clear Gradle download caches.
+3. Rebuild from clean for the release candidate (`./gradlew assembleRelease`) so the release artifact comes from a fresh build.
+Never deleted: source, git, local.properties, Claude memory, the Android SDK and emulators.
