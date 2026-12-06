@@ -23,15 +23,15 @@ object PairingMessages {
         .build()
 
     fun request(): PairingEnvelope = envelope().setRequest(
-        PairingRequest.newBuilder().setServiceName(SERVICE_NAME).setClientName(CLIENT_NAME),
+        PairingRequest.newBuilder().setServiceName(SERVICE_NAME).setClientName(CLIENT_NAME)
     ).build()
 
     fun option(): PairingEnvelope = envelope().setOption(
-        PairingOption.newBuilder().addInputFormats(hexCode).setPreferredRole(PairingRole.PAIRING_ROLE_INPUT),
+        PairingOption.newBuilder().addInputFormats(hexCode).setPreferredRole(PairingRole.PAIRING_ROLE_INPUT)
     ).build()
 
     fun configuration(): PairingEnvelope = envelope().setConfiguration(
-        PairingConfiguration.newBuilder().setFormat(hexCode).setClientRole(PairingRole.PAIRING_ROLE_INPUT),
+        PairingConfiguration.newBuilder().setFormat(hexCode).setClientRole(PairingRole.PAIRING_ROLE_INPUT)
     ).build()
 
     fun secret(secret: ByteArray): PairingEnvelope =

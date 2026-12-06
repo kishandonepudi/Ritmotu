@@ -1,12 +1,12 @@
 package com.ritmotu.core.protocol.atv
 
-import org.junit.Assert.assertArrayEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.EOFException
 import java.math.BigInteger
 import java.security.interfaces.RSAPublicKey
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
 
 /** Golden bytes for ATV v2 framing, pairing envelopes and the pairing hash (ADR-0004). */
 class PairingGoldenBytesTest {
@@ -44,14 +44,14 @@ class PairingGoldenBytesTest {
     @Test fun `option envelope golden bytes`() {
         assertArrayEquals(
             hex("10" + "0802" + "10c801" + "a20108" + "0a0408031006" + "1801"),
-            VarintFraming.frame(PairingMessages.option().toByteArray()),
+            VarintFraming.frame(PairingMessages.option().toByteArray())
         )
     }
 
     @Test fun `configuration envelope golden bytes`() {
         assertArrayEquals(
             hex("10" + "0802" + "10c801" + "f20108" + "0a0408031006" + "1001"),
-            VarintFraming.frame(PairingMessages.configuration().toByteArray()),
+            VarintFraming.frame(PairingMessages.configuration().toByteArray())
         )
     }
 
@@ -59,7 +59,7 @@ class PairingGoldenBytesTest {
         val body = "0a07" + "7269746d6f7475" + "1207" + "5269746d6f7475"
         assertArrayEquals(
             hex("19" + "0802" + "10c801" + "5212" + body),
-            VarintFraming.frame(PairingMessages.request().toByteArray()),
+            VarintFraming.frame(PairingMessages.request().toByteArray())
         )
     }
 

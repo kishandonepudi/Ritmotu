@@ -4,15 +4,15 @@ import com.google.protobuf.InvalidProtocolBufferException
 import com.ritmotu.core.data.connection.ConnectionError
 import com.ritmotu.core.protocol.atv.proto.PairingEnvelope
 import com.ritmotu.core.protocol.atv.proto.PairingStatus
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.SocketTimeoutException
 import java.security.interfaces.RSAPublicKey
 import javax.net.ssl.SSLException
 import javax.net.ssl.SSLSocket
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * One ATV v2 pairing session on TLS :6467 (ADR-0004). [start] runs steps 1–3, after which the TV shows a
@@ -22,7 +22,7 @@ import javax.net.ssl.SSLSocket
 class AtvPairing(
     private val identity: ClientIdentity,
     private val pins: ServerPinStore,
-    private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val io: CoroutineDispatcher = Dispatchers.IO
 ) {
     private var socket: SSLSocket? = null
     private var trust: CapturingTrustManager? = null
