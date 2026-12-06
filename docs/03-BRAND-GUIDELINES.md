@@ -15,6 +15,7 @@ Owner: Brand & UX · Changes need gate G4 (CEO)
 | ritmotu.slate | #5B6178 | Secondary text |
 | ritmotu.error | #E5484D | Errors |
 Text contrast must be at least WCAG AA (4.5:1).
+Text-only "ink" variants (D-022), used only for text and icons on light backgrounds: ritmotu.coralInk #C8372D (4.8:1 on cloud), ritmotu.tealInk #0E7A6F (4.8:1), ritmotu.errorInk #B4232A (6.0:1). Coral, teal and error stay fill-only on light, with midnight text on them. Before shipping these, run a contrast check to confirm the ratios.
 
 **Type:** Plus Jakarta Sans (OFL) for headings, Inter (OFL) for UI. Bundle the fonts with their licenses.
 **Logo:** a coral rounded-square with a white "R" whose leg ends in signal arcs. Leave clear space of ¼ of the mark's height and use it no smaller than 24dp. Never recolor, rotate, stretch or add effects. Source file: `assets/brand/ritmotu-logo.svg`.

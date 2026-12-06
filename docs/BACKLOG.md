@@ -31,6 +31,7 @@ Next, once RIT-001 merges: RIT-002, then RIT-003, RIT-004 and RIT-005 in paralle
 | RIT-007 | Privacy policy draft | legal-compliance | — | G5 (+ counsel) |
 | RIT-008 | Trademark clearance request | legal-compliance → human counsel | — | G4 + G5, outside counsel |
 | RIT-017 | detekt 2.x migration (follow-up to RIT-002) | cto-architect | RIT-002, stable detekt 2.x | G6 |
+| RIT-018 | Bundle brand fonts (OFL) + OFL.txt, replace TODO(RIT-004) | brand-ux-designer | RIT-004 | G4 |
 
 **RIT-001: Git repo and branch rules** (≤150 lines)
 - AC: `main` is protected exactly as in ADR-0003 (PR required, 1 human approval, stale approvals dismissed, no force-push or bypass). `.gitignore` excludes `*.jks`, `*.keystore`, `local.properties` and `.env`. Added: `.github/pull_request_template.md` (Standards template), `CODEOWNERS`, `CONTRIBUTING.md` (branch names `feat|fix|chore/RIT-nnn-*`, Conventional Commits), and `LICENSE` placeholder that only a human may fill (CLAUDE.md §10). Existing docs are committed.

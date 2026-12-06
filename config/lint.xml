@@ -6,6 +6,6 @@
     <issue id="NewerVersionAvailable" severity="ignore" />
     <!-- targetSdk follows the current Google Play requirement, not the newest SDK (spec "Permissions"). -->
     <issue id="OldTargetApi" severity="ignore" />
-    <!-- TEMPORARY: the app icon arrives in RIT-005. RIT-005 must delete this line. -->
-    <issue id="MissingApplicationIcon" severity="ignore" />
+    <!-- AndroidX lifecycle ships a lint.jar built for an older lint API; lint only skips it. Revisit on AGP/lifecycle bump. -->
+    <issue id="ObsoleteLintCustomCheck" severity="ignore" />
 </lint>

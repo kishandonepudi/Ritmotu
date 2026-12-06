@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch-window theme. Compose draws the UI with RitmotuTheme; this only avoids a flash before it. -->
+<resources>
+    <style name="Theme.Ritmotu" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/ritmotu_cloud</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

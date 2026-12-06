@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon and launch-window colors only, copied from assets/brand/ritmotu-logo.svg and the
+     brand tokens (G4). UI colors live in core-ui (RitmotuColors). -->
+<resources>
+    <color name="ritmotu_midnight">#FF0F1226</color>
+    <color name="ritmotu_cloud">#FFF5F6FA</color>
+    <color name="ic_launcher_background">@color/ritmotu_midnight</color>
+    <!-- ritmotu.coral: logo rounded square -->
+    <color name="ic_launcher_mark">#FFFF5A4E</color>
+    <!-- Logo "R" and signal arcs (white in the SVG source) -->
+    <color name="ic_launcher_glyph">#FFFFFFFF</color>
+</resources>

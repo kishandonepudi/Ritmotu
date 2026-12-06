@@ -88,3 +88,5 @@ Pairing success rate (from the QA lab), crash-free rate, ANR rate, p95 latency, 
 | D-019 | Build step must also compile test sources (`assembleDebugAndroidTest`). Instrumented tests run on a phone AVD (TV AVD optional) | 2026-12-06 |
 | D-020 | Token economy is mandatory for all agents and coordinator (see CLAUDE.md 8b and each agent file) | 2026-12-06 |
 | D-021 | CI: gate job may use `checks: read`; reports as artifacts (no GHAS); RIT-003 318 lines accepted | 2026-12-06 |
+| D-022 | Accessibility: add text-only ink tokens (coralInk/tealInk/errorInk) for the light theme; brand fill colors are unchanged | 2026-12-06 |
+| D-023 | Brand fonts (Plus Jakarta Sans, Inter, OFL) move to follow-up RIT-018; system sans until then. Play icon 512 PNG rendered from the SVG | 2026-12-06 |
