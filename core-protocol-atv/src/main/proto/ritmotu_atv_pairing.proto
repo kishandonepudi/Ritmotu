@@ -1,0 +1,82 @@
+// Ritmotu: pairing messages for the Android TV Remote v2 protocol (TLS port 6467).
+// Hand-written by the Ritmotu team (ADR-0004, docs/legal/atv-provenance.md). Field numbers and
+// enum values follow the wire format for interoperability; names, layout and comments are our own.
+syntax = "proto3";
+
+package ritmotu.atv.pairing;
+
+option java_package = "com.ritmotu.core.protocol.atv.proto";
+option java_multiple_files = true;
+
+// Result code carried by every envelope. Anything other than OK aborts pairing.
+enum PairingStatus {
+  PAIRING_STATUS_UNSPECIFIED = 0;
+  PAIRING_STATUS_OK = 200;
+  PAIRING_STATUS_ERROR = 400;
+  PAIRING_STATUS_BAD_CONFIGURATION = 401;
+  PAIRING_STATUS_BAD_SECRET = 402;
+}
+
+// How the TV shows the code to the user. We only ever ask for HEXADECIMAL.
+enum CodeEncoding {
+  CODE_ENCODING_UNSPECIFIED = 0;
+  CODE_ENCODING_ALPHANUMERIC = 1;
+  CODE_ENCODING_NUMERIC = 2;
+  CODE_ENCODING_HEXADECIMAL = 3;
+  CODE_ENCODING_QR = 4;
+}
+
+// Which side types the code. The phone is always INPUT.
+enum PairingRole {
+  PAIRING_ROLE_UNSPECIFIED = 0;
+  PAIRING_ROLE_INPUT = 1;
+  PAIRING_ROLE_OUTPUT = 2;
+}
+
+// One envelope per frame; exactly one payload field is set.
+message PairingEnvelope {
+  uint32 protocol_version = 1;
+  PairingStatus status = 2;
+  PairingRequest request = 10;
+  PairingRequestAck request_ack = 11;
+  PairingOption option = 20;
+  PairingConfiguration configuration = 30;
+  PairingConfigurationAck configuration_ack = 31;
+  PairingSecret secret = 40;
+  PairingSecretAck secret_ack = 41;
+}
+
+message PairingRequest {
+  string service_name = 1;
+  string client_name = 2;
+}
+
+message PairingRequestAck {
+  string server_name = 1;
+}
+
+message CodeFormat {
+  CodeEncoding encoding = 1;
+  uint32 symbol_length = 2;
+}
+
+message PairingOption {
+  repeated CodeFormat input_formats = 1;
+  repeated CodeFormat output_formats = 2;
+  PairingRole preferred_role = 3;
+}
+
+message PairingConfiguration {
+  CodeFormat format = 1;
+  PairingRole client_role = 2;
+}
+
+message PairingConfigurationAck {}
+
+message PairingSecret {
+  bytes secret = 1;
+}
+
+message PairingSecretAck {
+  bytes secret = 1;
+}

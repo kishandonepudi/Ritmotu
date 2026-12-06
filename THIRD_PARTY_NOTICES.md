@@ -16,8 +16,9 @@
 | AndroidX DataStore (`androidx.datastore:datastore-preferences` / `datastore`) | Apache-2.0 | Copyright The Android Open Source Project | https://developer.android.com/jetpack/androidx/releases/datastore | OK |
 | AndroidX Security Crypto (`androidx.security:security-crypto`, EncryptedFile) | Apache-2.0 | Copyright The Android Open Source Project | https://developer.android.com/jetpack/androidx/releases/security | VERIFY artifact status – see note A |
 | Hilt / Dagger (`com.google.dagger:hilt-android`, `hilt-compiler` via KSP; `androidx.hilt:hilt-navigation-compose`) | Apache-2.0 | Copyright The Dagger Authors (AndroidX parts: The Android Open Source Project) | https://github.com/google/dagger | OK; compiler is build-time only |
-| Protocol Buffers Java Lite runtime (`com.google.protobuf:protobuf-javalite`) | BSD-3-Clause | Copyright Google Inc. (also LLC) | https://github.com/protocolbuffers/protobuf | VERIFY exact copyright years/holder at pinned version |
-| dadb (`dev.mobile:dadb`) – Fire TV ADB transport (ADR-0002) | Apache-2.0 | VERIFY (repo owner: mobile.dev / mobile-dev-inc) | https://github.com/mobile-dev-inc/dadb | VERIFY copyright line and any transitive deps (e.g. Okio, Apache-2.0) |
+| Protocol Buffers Java Lite runtime (`com.google.protobuf:protobuf-javalite` 4.36.2) – ATV v2 framing (RIT-012) | BSD-3-Clause | Copyright Google Inc. (also LLC) | https://github.com/protocolbuffers/protobuf | VERIFY exact copyright years/holder at pinned version |
+| Tink for Android (`com.google.crypto.tink:tink-android` 1.24.0) – Keystore-wrapped AEAD for pins/keys (D-016, RIT-012) | Apache-2.0 | Copyright Google LLC – VERIFY | https://github.com/tink-crypto/tink-java | VERIFY copyright line, NOTICE and transitive deps |
+| dadb (`dev.mobile:dadb:2.0.0`) – Fire TV ADB transport (ADR-0002, D-027, RIT-014) | Apache-2.0 | VERIFY (repo owner: mobile.dev / mobile-dev-inc) | https://github.com/mobile-dev-inc/dadb | In catalog. Transitive: Okio 2.10.0 (Apache-2.0), kotlin-stdlib-jdk8 (Apache-2.0). VERIFY copyright line |
 | Google Play Billing Library (`com.android.billingclient:billing-ktx`) – D-012 | **Not open source.** Distributed under Google's Android SDK / Play terms – VERIFY | Google LLC | https://developer.android.com/google/play/billing | **Flagged to CTO + Legal owner – see note B** ⚖️ |
 
 Transitive dependencies (for example `kotlinx-coroutines` pulled by AndroidX, Okio pulled by dadb, Guava `listenablefuture` stubs) must also be listed once the license report exists (section 4).
@@ -40,6 +41,8 @@ Listed for completeness. They do not create in-app notice obligations, but their
 | ktlint | MIT | https://github.com/pinterest/ktlint | OK |
 | ktlint Gradle plugin (`org.jlleitschuh.gradle.ktlint`) | MIT – VERIFY | https://github.com/JLLeitschuh/ktlint-gradle | VERIFY |
 | Kover | Apache-2.0 | https://github.com/Kotlin/kotlinx-kover | OK |
+| protoc compiler (`com.google.protobuf:protoc` 4.36.2) | BSD-3-Clause | https://github.com/protocolbuffers/protobuf | OK; generates code from our own `.proto` only |
+| Protobuf Gradle plugin (`com.google.protobuf` 0.10.1) | BSD-3-Clause – VERIFY | https://github.com/google/protobuf-gradle-plugin | VERIFY |
 | Android Gradle Plugin | VERIFY (Apache-2.0 source; binary under Android SDK terms) | https://developer.android.com/build | VERIFY |
 | Test libraries (JUnit, Turbine, MockK, etc.) | TBD when chosen. JUnit 4 is EPL-1.0: acceptable for test-only use only if the CTO + Legal owner agree, never shipped | – | Pending catalog |
 

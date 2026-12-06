@@ -11,8 +11,9 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal {
             content {
-                // Only ktlint-gradle resolves from the Plugin Portal; everything else is on Google/Maven Central.
+                // Only ktlint-gradle and the protobuf plugin marker resolve from the Plugin Portal.
                 includeGroupByRegex("org[.]jlleitschuh[.]gradle.*")
+                includeGroup("com.google.protobuf")
             }
         }
     }

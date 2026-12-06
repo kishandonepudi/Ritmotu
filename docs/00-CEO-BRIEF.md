@@ -93,3 +93,9 @@ Pairing success rate (from the QA lab), crash-free rate, ANR rate, p95 latency, 
 | D-024 | ADR-0004 accepted for Phase 1 spikes; reference licences verified (polo-java dropped); counsel interop review is a release blocker, not a spike blocker | 2026-12-06 |
 | D-025 | Mandatory pre-release cleanup of build outputs and Claude temp files (scripts/cleanup.ps1) before every release | 2026-12-06 |
 | D-026 | RIT-010 202 + RIT-011 415 lines accepted (growth from review fixes); FakeTvConnection moves to testFixtures when features need it; Fire TV name = raw serviceName for now; CHANGE_WIFI_MULTICAST_STATE covered by spec approval (G3) | 2026-12-06 |
+| D-027 | RIT-012 owns adding protobuf + Tink to the catalog; RIT-014 adds dadb only and keeps the ADB key in backup-excluded files/adb, Tink-wrapped in a follow-up after RIT-012 lands | 2026-12-06 |
+| D-028 | Laptop ran out of memory during parallel builds: only one Gradle build at a time; the emulator runs only for tests; JVM crash dumps are gitignored and removed by cleanup.ps1 | 2026-12-06 |
+| D-029 | Commit hygiene: no AI co-author or tool-attribution trailers; history rewritten before the first push | 2026-12-06 |
+| D-030 | RIT-012 ~630 lines approved for the spike; RSA-PSS and SharedPreferences pin store (backup-excluded) accepted; ksp.incremental=false after repeated snapshot corruption | 2026-12-06 |
+| D-031 | CLAUDE.md and .claude/ are local-only (gitignored, purged from unpushed history) | 2026-12-06 |
+| D-032 | RIT-014: 435 lines approved for the spike; rejecting control chars (stricter than ADR-0002) accepted; launch via monkey only for now; an unaccepted ADB prompt must surface as an authorization-needed error, not a timeout | 2026-12-06 |
