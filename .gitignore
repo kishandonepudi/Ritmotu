@@ -1,0 +1,45 @@
+# Gradle / build
+.gradle/
+build/
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# Local config (machine-specific; may hold SDK paths or secrets)
+local.properties
+gradle-local.properties
+
+# Secrets and signing material (CLAUDE.md §6: CI secrets only)
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+keystore.properties
+signing.properties
+.env
+.env.*
+google-services.json
+play-service-account*.json
+*service-account*.json
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.fleet/
+.kotlin/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Agent-local settings
+.claude/settings.local.json

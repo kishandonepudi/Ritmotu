@@ -1,0 +1,78 @@
+# CEO Brief — Ritmotu – TV Remote
+
+**Status:** Approved v1.0 · **Owner:** CEO · **Date:** 2026-12-06
+
+## 1. Vision
+*One remote for every smart TV in the house, with no cloud, no account and no clutter.*
+
+## 2. Mission
+Give people a fast, private and beautiful phone remote that finds their Android TV, Google TV or Fire TV on the home Wi-Fi in seconds and simply works.
+
+## 3. The problem
+- Physical remotes get lost, run out of battery or break.
+- The official phone remotes are tied to one brand, need an account, or bury the remote inside a bigger app.
+- Many "universal remote" apps are full of ads, ask for too many permissions or trick users into thinking they are official.
+
+## 4. Our answer — product pillars
+| Pillar | Promise | Measurable target |
+|---|---|---|
+| **Instant** | Find the TV and connect fast | Discovery ≤ 3 s, key-press latency ≤ 80 ms p95 on LAN |
+| **Universal** | Android TV, Google TV and Fire TV in one app | ≥ 95% pairing success on the certified device matrix |
+| **Private** | Everything stays on the local network | Zero data collected by default (Play Data Safety: "No data collected") |
+| **Honest** | No dark patterns, clearly unofficial | Zero store policy strikes |
+| **Delightful** | A clean, branded UI with haptics | Play rating ≥ 4.5, crash-free sessions ≥ 99.5% |
+
+## 5. Scope
+### MVP (v1.0) — in scope
+- Automatic discovery (mDNS/NSD) and manual IP entry
+- Android TV / Google TV pairing and control (Remote v2 protocol)
+- Fire TV control via network ADB, with a guided setup
+- D-pad, OK, Back, Home, Menu, Volume ±, Mute, Power, Play/Pause, Rewind and Fast-forward
+- Touchpad mode (swipe gestures that map to D-pad)
+- Keyboard: send text to the TV's search fields
+- Multiple saved devices, quick switching, last-device auto-reconnect
+- Home-screen widget and quick-settings tile
+- Light and dark themes, haptics, TalkBack support
+- English at launch, with string resources ready for i18n
+
+### v1.x — next
+- App launcher shortcuts (DIAL / launch intents)
+- Wake-on-LAN power on (where the TV supports it)
+- Wear OS companion
+- More languages: Hindi, Spanish, Portuguese (BR), German, French, Arabic (RTL)
+
+### Out of scope (for now)
+- IR blaster control, Roku, Samsung Tizen, LG webOS, Apple TV
+- Fire TV devices on **Vega OS** (non-Android); show a clear "not supported" message
+- Voice/microphone streaming (needs its own privacy review first)
+- Any cloud features, accounts or remote access from outside the home network
+
+## 6. Business model (CEO decision: freemium, no ads at launch)
+- **Free:** every core remote feature, with no limit on devices.
+- **Ritmotu Plus** (one-time in-app purchase through Google Play Billing): themes, custom button layouts, widgets with several devices, and app shortcuts.
+- **No ads in v1.0.** If ads are ever considered, it needs a CEO and Legal review first, and ads are never shown on the remote screen itself.
+
+## 7. Roadmap
+| Phase | Weeks | Exit gate (human sign-off) |
+|---|---|---|
+| 0. Foundation | 1–2 | Repo, CI, brand assets, legal clearance of the name started |
+| 1. Protocol spikes | 3–5 | Android TV pairing + key send and Fire TV ADB key send proven on real devices |
+| 2. MVP build | 6–11 | Feature complete, internal test track |
+| 3. Hardening | 12–14 | Device matrix pass, security review, accessibility audit |
+| 4. Launch | 15–16 | Legal sign-off, store listing approved, staged rollout 10% → 100% |
+
+## 8. KPIs reported weekly to the CEO
+Pairing success rate (from the QA lab), crash-free rate, ANR rate, p95 latency, Play rating, D7 retention (from Play Console aggregates only), and open P0/P1 bugs.
+
+## 9. CEO decision log
+| # | Decision | Date |
+|---|---|---|
+| D-001 | Local-only architecture; no backend in v1 | 2026-12-06 |
+| D-002 | Kotlin + Compose; no cross-platform framework | 2026-12-06 |
+| D-003 | Fire TV through network ADB, the documented developer path | 2026-12-06 |
+| D-004 | Freemium, one-time IAP, no ads in v1 | 2026-12-06 |
+| D-005 | AI agents do the work; humans own every release, legal and brand gate | 2026-12-06 |
+| D-006 | ADR-0001/0002/0003 accepted (G2) | 2026-12-06 |
+| D-007 | Private GitHub repo in a company-owned org + GitHub Actions | 2026-12-06 |
+| D-008 | Phase 1 devices: 1 Google TV, 1 Android TV, 1 Fire TV (Fire OS 7/8, no Vega OS) | 2026-12-06 |
+| D-009 | Trademark: knockout → full search → file IN, US, EU (cl. 9, 42) + Play name check | 2026-12-06 |

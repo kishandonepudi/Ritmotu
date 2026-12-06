@@ -1,0 +1,6 @@
+# Placeholder teams: a human admin replaces "ritmotu-org" with the real org and creates the teams.
+# Paths required by ADR-0003. Requires "Require review from Code Owners" (docs/BRANCH-PROTECTION.md).
+/docs/adr/                @ritmotu-org/cto
+/.github/                 @ritmotu-org/release-devops
+/assets/brand/            @ritmotu-org/brand
+/THIRD_PARTY_NOTICES.md   @ritmotu-org/legal
