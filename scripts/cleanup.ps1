@@ -34,6 +34,9 @@ if (Test-Path $claudeProject) {
     Where-Object { $_.LastWriteTime -lt $cutoff } | Select-Object -ExpandProperty FullName
 }
 
+# 2b. JVM crash dumps in the repo root
+$targets += Get-ChildItem $root -File -Filter 'hs_err_pid*.log' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+
 # 3. Gradle daemon logs (always safe); downloaded caches only with -Deep
 $gradleHome = Join-Path $env:USERPROFILE '.gradle'
 $targets += Get-ChildItem (Join-Path $gradleHome 'daemon') -Recurse -Force -Filter '*.log' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName

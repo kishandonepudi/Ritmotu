@@ -2,10 +2,42 @@
 Owners: Release & DevOps + Docs & Growth · Legal check: G5 · Brand check: G4
 ⚠️ Create the app as a **draft only**. Do not send anything for review until the trademark is cleared (RIT-008), the legal ⚖️ items are closed, and G7 has passed.
 
-## 0. Before you start
-- **Developer account:** use an **Organization** account for the company. It needs a D-U-N-S number and has a one-time US$25 fee. Personal accounts created after Nov 2023 must run a closed test with at least 12 testers for 14 days before they can publish to production.
-- **Support email:** create a dedicated support inbox. It is shown publicly on the store listing.
-- **Privacy policy URL:** it must be public. With no domain yet, use a free host (e.g. Google Sites) until ritmotu.com exists. Publish only after the ⚖️ placeholders in docs/legal/privacy-policy.md are filled.
+## 0. Register the developer account (one-time, about 1–4 weeks with D-U-N-S)
+Sign up at play.google.com/console/signup. Google's screens change often, so treat the field names below as a guide.
+
+### 0.1 Prepare first
+| Item | Notes |
+|---|---|
+| Company Google account | A new account owned by the company (not a personal Gmail), with 2-Step Verification on. Keep its recovery details with the CEO |
+| **D-U-N-S number** | Free from Dun & Bradstreet; it can take up to ~30 days. The legal name and address must match the D-U-N-S record **exactly** |
+| Organization website | Organization accounts ask for one. Use your company's existing website; Google may ask you to verify ownership (Search Console) |
+| Official documents | Company registration certificate (and, in India, PAN/GST if asked) for identity verification |
+| Contact person | Name, phone and email. Google verifies them by OTP. Kept private |
+| Public support contact | A dedicated support email (and optionally a phone number). **Shown on Play** |
+| Physical Android phone | The Play Console mobile app checks that you can access a real device |
+| Payment card | US$25 one-time registration fee |
+
+### 0.2 Sign-up form
+| Field | What to enter |
+|---|---|
+| Account type | **Organization** (no 12-tester/14-day closed-test rule; personal accounts created after Nov 2023 have that rule) |
+| Developer name (public) | Your company's legal or trading name for now. Switch to "Ritmotu" only after trademark clearance (RIT-008). It can be changed later |
+| Organization name, type, size, address, phone | Exactly as on the D-U-N-S record |
+| D-U-N-S number | From 0.1 |
+| Website | Company website |
+| Contact name/email/phone | Private contact person (OTP-verified) |
+| Developer email/phone | The public support inbox |
+| About your apps | Android experience; 1 app planned; monetization: in-app purchases; no ads |
+| Pay | US$25, then complete identity and document verification when Google asks |
+
+### 0.3 After approval
+- **Payments profile (merchant account):** set it up before Ritmotu Plus goes on sale. It needs the business legal name, address, bank account and tax info (tax forms for your country, and US tax info if prompted). This is not needed for a free draft.
+- **Users & permissions:** invite the Release owner with the minimum role. Never share the owner login.
+- **Android developer verification:** Google now verifies app developers for certified Android devices. A verified Play Console account covers apps distributed through Play.
+
+### 0.4 App-level prerequisites
+- **Privacy policy URL:** it must be public. With no Ritmotu domain yet, host it on the company website (or Google Sites). Publish only after the ⚖️ placeholders in docs/legal/privacy-policy.md are filled and counsel has reviewed them.
+- **Support email:** the same public inbox as in 0.2.
 
 ## 1. "Create app" form
 | Field | Value |
