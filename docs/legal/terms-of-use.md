@@ -1,9 +1,9 @@
 # Ritmotu – TV Remote · Terms of Use
 
 > **DRAFT – NOT FOR PUBLICATION.** Ticket RIT-007. Needs gate G5 (Legal owner) and outside counsel review. Items marked ⚖️ need counsel. Text in `[SQUARE BRACKETS]` is a placeholder.
-> Version: 0.1-draft · Effective date: [EFFECTIVE DATE]
+> Version: 0.1-draft · Effective date: 6 December 2026
 
-By installing or using Ritmotu – TV Remote ("Ritmotu", "the app"), you agree to these terms. If you do not agree, please do not use the app. The app is provided by [LEGAL ENTITY NAME] ("we", "us"). ⚖️ Counsel to confirm how acceptance is shown in the app and store listing.
+By installing or using Ritmotu – TV Remote ("Ritmotu", "the app"), you agree to these terms. If you do not agree, please do not use the app. The app is provided by gvlandcompany ("we", "us"). ⚖️ Counsel to confirm how acceptance is shown in the app and store listing.
 
 ## 1. What the app is
 Ritmotu lets you control compatible Android TV, Google TV and Fire TV (Fire OS) devices from your phone over your local Wi-Fi network. Not every TV, model or software version is supported, and a TV maker's software update may stop the app from working with a device.
@@ -45,4 +45,4 @@ We may update the app and these terms. If a change is significant, we will tell 
 These terms are governed by the laws of [GOVERNING LAW / JURISDICTION]. ⚖️ Counsel to set governing law, venue and any mandatory local-law carve-outs.
 
 ## 11. Contact
-[LEGAL ENTITY NAME] · [REGISTERED ADDRESS] · **[CONTACT EMAIL]**
+gvlandcompany · Hyderabad, Telangana, India · **gvlandcompany@gmail.com**
