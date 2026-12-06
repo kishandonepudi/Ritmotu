@@ -90,3 +90,4 @@ Pairing success rate (from the QA lab), crash-free rate, ANR rate, p95 latency, 
 | D-021 | CI: gate job may use `checks: read`; reports as artifacts (no GHAS); RIT-003 318 lines accepted | 2026-12-06 |
 | D-022 | Accessibility: add text-only ink tokens (coralInk/tealInk/errorInk) for the light theme; brand fill colors are unchanged | 2026-12-06 |
 | D-023 | Brand fonts (Plus Jakarta Sans, Inter, OFL) move to follow-up RIT-018; system sans until then. Play icon 512 PNG rendered from the SVG | 2026-12-06 |
+| D-024 | ADR-0004 accepted for Phase 1 spikes; reference licences verified (polo-java dropped); counsel interop review is a release blocker, not a spike blocker | 2026-12-06 |
