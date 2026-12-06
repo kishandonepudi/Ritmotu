@@ -8,6 +8,7 @@ Read [CLAUDE.md](CLAUDE.md) and [docs/05-ENGINEERING-STANDARDS.md](docs/05-ENGIN
 
 ## Commits
 [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`, e.g. `feat(core-data): add TvConnection contract (RIT-010)`.
+No AI co-author or "generated with" trailers (D-029).
 Types: `feat`, `fix`, `chore`, `docs`, `test`, `refactor`, `build`, `ci`.
 
 ## Pull requests
