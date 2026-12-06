@@ -1,6 +1,6 @@
 # Ritmotu – TV Remote · Privacy Policy
 
-> Policy version: 0.2-draft (aligned with CEO decisions D-010 to D-014) · Effective date: 6 December 2026 · Last updated: 6 December 2026
+> Policy version: 1.0 · Effective date: 6 December 2026 · Last updated: 6 December 2026
 
 ## The short version
 - Ritmotu works on your home Wi-Fi only. It talks directly from your phone to your TV.
