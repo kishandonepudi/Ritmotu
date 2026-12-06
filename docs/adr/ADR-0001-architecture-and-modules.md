@@ -45,3 +45,6 @@ Ritmotu controls Android TV / Google TV (ATV Remote v2) and Fire TV (ADB) device
 - − Placing `TvConnection` in `core-data` couples the protocol modules to the storage module. If that becomes a problem, splitting out `core-model` needs ADR + G2.
 - − Hilt adds about 1 MB and some startup cost. Verify cold start ≤1.5 s in Phase 3.
 - New SDKs (dadb: ADR-0002) and new protocols (ATV v2: ADR-0004, to be written before RIT-012) each need their own ADR.
+
+## Addendum (CEO D-016, 2026-12-06)
+Encrypted storage uses Android Keystore + Google Tink (Apache-2.0), not `androidx.security:security-crypto`.

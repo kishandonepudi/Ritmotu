@@ -81,3 +81,5 @@ Pairing success rate (from the QA lab), crash-free rate, ANR rate, p95 latency, 
 | D-012 | Play Billing purchases are verified on the device only; no server (in line with D-001) | 2026-12-06 |
 | D-013 | Scope addition (G1): F11 "Forget device / Clear all data" | 2026-12-06 |
 | D-014 | No crash or analytics SDK in v1; use Play Console vitals only. Data Safety form uses Variant A | 2026-12-06 |
+| D-015 | License exception: official Google Play SDKs (Billing only) allowed despite being closed source | 2026-12-06 |
+| D-016 | Drop androidx security-crypto; use Android Keystore + Google Tink (Apache-2.0) for encrypted storage. Amend ADR-0001 | 2026-12-06 |
