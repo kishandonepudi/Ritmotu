@@ -24,10 +24,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.ritmotu.core.data.connection.RemoteKey
 import kotlin.math.abs
@@ -54,7 +56,7 @@ fun Touchpad(press: (RemoteKey) -> Unit, modifier: Modifier = Modifier) {
     val onKey = rememberUpdatedState(press)
     Surface(
         modifier
-            .semantics {
+            .clearAndSetSemantics {
                 contentDescription = "Touchpad. Swipe to move, tap to select"
                 onClick(label = "Select") {
                     onKey.value(RemoteKey.OK)
@@ -78,7 +80,9 @@ fun Touchpad(press: (RemoteKey) -> Unit, modifier: Modifier = Modifier) {
                     var last: Offset = down.position
                     do {
                         val event = awaitPointerEvent()
-                        val change = event.changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+                        val change = event.changes.firstOrNull { it.id == down.id }
+                        // Cancelled, removed or claimed by another handler: send nothing.
+                        if (change == null || change.isConsumed) return@awaitEachGesture
                         last = change.position
                         change.consume()
                     } while (change.pressed)
@@ -110,10 +114,13 @@ internal fun NavPad(press: (RemoteKey) -> Unit) {
         } else {
             DPad(press)
         }
-        TextButton(onClick = { touchpad = !touchpad }) {
+        TextButton(
+            onClick = { touchpad = !touchpad },
+            modifier = Modifier.semantics { stateDescription = if (touchpad) "Touchpad on" else "D-pad on" }
+        ) {
             Text(if (touchpad) "Use D-pad" else "Use touchpad")
         }
     }
 }
 
-const val TOUCHPAD_TAG = "touchpad"
+internal const val TOUCHPAD_TAG = "touchpad"
