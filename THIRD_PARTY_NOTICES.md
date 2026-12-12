@@ -27,8 +27,6 @@ Transitive dependencies (for example `kotlinx-coroutines` pulled by AndroidX, Ok
 
 | Asset | License | Copyright line | Upstream | Status |
 |---|---|---|---|---|
-| Plus Jakarta Sans (headings) | SIL Open Font License 1.1 | Copyright 2020 The Plus Jakarta Sans Project Authors | https://github.com/tokotype/PlusJakartaSans | VERIFY copyright line and any Reserved Font Name |
-| Inter (UI text) | SIL Open Font License 1.1 | Copyright (c) 2016 The Inter Project Authors | https://github.com/rsms/inter | VERIFY Reserved Font Name (none expected) |
 | Material Symbols Rounded (icons) | Apache-2.0 | Copyright Google LLC | https://github.com/google/material-design-icons · https://fonts.google.com/icons | OK; VERIFY delivery form (font file vs. vector drawables) |
 
 ## 3. Build-time and test-only tools (not shipped in the APK)
