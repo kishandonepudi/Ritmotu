@@ -1,0 +1,92 @@
+// Ritmotu: control messages for the Android TV Remote v2 protocol (TLS port 6466).
+// Hand-written by the Ritmotu team (ADR-0004, docs/legal/atv-provenance.md). Field numbers and
+// value meanings follow the wire format for interoperability; names, layout and comments are our own.
+// Only the messages we use are declared; anything else the TV sends is skipped as an unknown field.
+syntax = "proto3";
+
+package ritmotu.atv.remote;
+
+option java_package = "com.ritmotu.core.protocol.atv.proto";
+option java_multiple_files = true;
+
+// One frame on the control channel; exactly one field is set.
+message ControlFrame {
+  ControlConfigure configure = 1;
+  ControlSetActive set_active = 2;
+  ControlError error = 3;
+  ControlPingRequest ping_request = 8;
+  ControlPingResponse ping_response = 9;
+  ControlKeyInject key_inject = 10;
+  ControlImeBatchEdit ime_batch_edit = 21;
+  ControlStart start = 40;
+}
+
+// Exchanged first in both directions. `features` is a bit mask of what the client supports.
+message ControlConfigure {
+  int32 features = 1;
+  ControlClientInfo client_info = 2;
+}
+
+message ControlClientInfo {
+  string model = 1;
+  string vendor = 2;
+  int32 reserved_flag = 3;
+  string reserved_text = 4;
+  string package_name = 5;
+  string app_version = 6;
+}
+
+// The TV asks which features are active; we answer with the same mask as in ControlConfigure.
+message ControlSetActive {
+  int32 features = 1;
+}
+
+// The TV reports a failure. We read nothing from it but its presence.
+message ControlError {
+  bool value = 1;
+}
+
+message ControlPingRequest {
+  int32 value = 1;
+  int32 extra = 2;
+}
+
+message ControlPingResponse {
+  int32 value = 1;
+}
+
+// `key_code` uses Android KeyEvent key code numbers on the wire.
+message ControlKeyInject {
+  int32 key_code = 1;
+  KeyDirection direction = 2;
+}
+
+enum KeyDirection {
+  KEY_DIRECTION_UNSPECIFIED = 0;
+  KEY_DIRECTION_START_LONG = 1;
+  KEY_DIRECTION_END_LONG = 2;
+  KEY_DIRECTION_SHORT = 3;
+}
+
+// Replaces the text of the focused field on the TV. The counters echo the latest ones the TV sent.
+message ControlImeBatchEdit {
+  int32 ime_counter = 1;
+  int32 field_counter = 2;
+  repeated ControlImeEdit edits = 3;
+}
+
+message ControlImeEdit {
+  int32 insert = 1;
+  ControlImeText text = 2;
+}
+
+message ControlImeText {
+  int32 start = 1;
+  int32 end = 2;
+  string value = 3;
+}
+
+// Sent by the TV when the session is ready for keys.
+message ControlStart {
+  bool started = 1;
+}
