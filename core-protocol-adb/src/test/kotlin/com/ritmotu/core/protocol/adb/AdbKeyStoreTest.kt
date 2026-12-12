@@ -2,12 +2,15 @@ package com.ritmotu.core.protocol.adb
 
 import dadb.AdbKeyPair
 import java.io.File
+import java.io.IOException
 import java.security.KeyFactory
 import java.security.interfaces.RSAPrivateCrtKey
 import java.security.spec.PKCS8EncodedKeySpec
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -60,6 +63,37 @@ class AdbKeyStoreTest {
         assertArrayEquals(second, pubBytes(store().loadOrCreate()))
     }
 
+    @Test fun keystoreFailureBecomesAPlainIoErrorWithoutDetails() {
+        aead.failEncrypt = true
+
+        val error = runCatching { store().loadOrCreate() }.exceptionOrNull()
+
+        assertTrue(error is IOException)
+        assertEquals("ADB key unavailable", error?.message)
+        assertNull(error?.cause)
+    }
+
+    @Test fun legacyKeyIsKeptWhenSealingFailsSoNoApprovalIsLost() {
+        dir.mkdirs()
+        val legacy = File(dir, "adbkey")
+        AdbKeyPair.generate(legacy, File(dir, "adbkey.pub"))
+        aead.failEncrypt = true
+
+        runCatching { store().loadOrCreate() }
+
+        assertTrue(legacy.exists())
+    }
+
+    @Test fun blankedLegacyFileIsDroppedWithoutReplacingTheSealedKey() {
+        val first = pubBytes(store().loadOrCreate())
+        File(dir, "adbkey").writeBytes(ByteArray(KEY_FILE_SIZE))
+
+        val second = pubBytes(store().loadOrCreate())
+
+        assertFalse(File(dir, "adbkey").exists())
+        assertArrayEquals(first, second)
+    }
+
     @Test fun publicKeyEncodingMatchesTheAdbFormat() {
         dir.mkdirs()
         val priv = File(dir, "k")
@@ -71,5 +105,9 @@ class AdbKeyStoreTest {
         val encoded = AdbKeyCodec.encodePublicKey(key.modulus, key.publicExponent)
 
         assertEquals(pub.readText().substringBefore(' ').trim(), encoded)
+    }
+
+    private companion object {
+        const val KEY_FILE_SIZE = 1704
     }
 }

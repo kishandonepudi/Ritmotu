@@ -8,6 +8,7 @@ import com.google.crypto.tink.aead.AeadConfig
 import com.google.crypto.tink.integration.android.AndroidKeysetManager
 import dadb.AdbKeyPair
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
@@ -15,6 +16,7 @@ import java.security.GeneralSecurityException
 import java.security.KeyFactory
 import java.security.KeyPairGenerator
 import java.security.PrivateKey
+import java.security.ProviderException
 import java.security.interfaces.RSAPublicKey
 import java.security.spec.PKCS8EncodedKeySpec
 
@@ -33,18 +35,29 @@ class AdbKeyStore internal constructor(filesDir: File, aeadProvider: () -> Aead)
 
     /** Loads the key pair, generating it on first use. Blocking: call from an IO dispatcher. */
     @Synchronized
-    internal fun loadOrCreate(): AdbKeyPair {
+    @Throws(IOException::class)
+    @Suppress("SwallowedException") // Crypto errors can carry key details; callers only need "no key".
+    internal fun loadOrCreate(): AdbKeyPair = try {
         migrateLegacy()
         val pkcs8 = loadSealed() ?: create()
         val key: PrivateKey = KeyFactory.getInstance(RSA).generatePrivate(PKCS8EncodedKeySpec(pkcs8))
-        return AdbKeyPair(key, publicKey.readBytes() + 0)
+        AdbKeyPair(key, publicKey.readBytes() + 0)
+    } catch (e: GeneralSecurityException) {
+        throw IOException(KEY_UNAVAILABLE)
+    } catch (e: ProviderException) {
+        throw IOException(KEY_UNAVAILABLE)
     }
 
     private fun migrateLegacy() {
         if (!legacyKey.exists()) return
         val pkcs8 = runCatching { AdbKeyCodec.pemToPkcs8(legacyKey.readText()) }.getOrNull()
         if (pkcs8 != null && publicKey.exists()) writeSealed(pkcs8)
-        legacyKey.delete()
+        if (!legacyKey.delete()) {
+            // If the file can't go, at least the plain key must. A blanked file fails to parse next
+            // time, so it is never migrated again.
+            legacyKey.writeBytes(ByteArray(legacyKey.length().toInt()))
+            legacyKey.delete()
+        }
     }
 
     private fun loadSealed(): ByteArray? {
@@ -80,6 +93,7 @@ class AdbKeyStore internal constructor(filesDir: File, aeadProvider: () -> Aead)
         private const val SEALED_KEY_NAME = "adbkey.sealed"
         private const val PUBLIC_KEY_NAME = "adbkey.pub"
         private const val RSA = "RSA"
+        private const val KEY_UNAVAILABLE = "ADB key unavailable"
         private const val KEY_BITS = 2048
         private const val KEY_COMMENT = " ritmotu@android"
         private const val KEYSET_PREFS = "ritmotu_adb_keyset"

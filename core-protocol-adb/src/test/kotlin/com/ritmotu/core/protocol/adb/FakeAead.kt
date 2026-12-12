@@ -6,9 +6,12 @@ import java.security.GeneralSecurityException
 /** JVM stand-in for Tink AEAD: XOR-masks the payload and binds the associated data. Not secure. */
 internal class FakeAead : Aead {
     var failDecrypt = false
+    var failEncrypt = false
 
-    override fun encrypt(plaintext: ByteArray, associatedData: ByteArray): ByteArray =
-        MAGIC + associatedData.size.toByte() + associatedData + mask(plaintext)
+    override fun encrypt(plaintext: ByteArray, associatedData: ByteArray): ByteArray {
+        if (failEncrypt) throw GeneralSecurityException("keystore")
+        return MAGIC + associatedData.size.toByte() + associatedData + mask(plaintext)
+    }
 
     override fun decrypt(ciphertext: ByteArray, associatedData: ByteArray): ByteArray {
         val head = MAGIC.size + 1
