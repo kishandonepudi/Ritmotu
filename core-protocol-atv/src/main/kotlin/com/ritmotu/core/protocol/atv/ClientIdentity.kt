@@ -22,7 +22,10 @@ import javax.security.auth.x500.X500Principal
  * with a self-signed cert (CN=ritmotu, random serial, 10-year validity). Created once and reused, so the
  * pairing survives app restarts. Regenerating it invalidates every pairing.
  */
-class ClientIdentity(private val alias: String = DEFAULT_ALIAS) {
+class ClientIdentity internal constructor(private val alias: String) {
+    /** The alias stays private here: the key allows raw RSA decrypt, so no other code may name it. */
+    constructor() : this(DEFAULT_ALIAS)
+
     private val keyStore: KeyStore by lazy { KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) } }
 
     /** Returns the client certificate, generating the key pair on first use. */

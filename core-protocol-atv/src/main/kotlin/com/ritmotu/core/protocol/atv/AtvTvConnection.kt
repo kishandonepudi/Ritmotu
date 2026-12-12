@@ -6,10 +6,13 @@ import com.ritmotu.core.data.connection.ConnectionState
 import com.ritmotu.core.data.connection.RemoteKey
 import com.ritmotu.core.data.connection.TvConnection
 import com.ritmotu.core.protocol.atv.proto.ControlFrame
+import java.io.EOFException
 import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.net.SocketException
 import java.net.SocketTimeoutException
+import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLException
 import javax.net.ssl.SSLSocket
 import kotlinx.coroutines.CancellationException
@@ -47,7 +50,7 @@ class AtvTvConnection internal constructor(
     private val open: (pin: ByteArray) -> Socket
 ) : TvConnection {
     constructor(deviceId: String, host: String, identity: ClientIdentity, pins: ServerPinStore, info: AtvClientInfo) :
-        this(deviceId, pins, info, Dispatchers.IO, tlsOpener(identity, host, CONTROL_PORT))
+        this(deviceId, pins, info, Dispatchers.IO, tlsOpener(host, CONTROL_PORT) { controlSslContext(identity, it) })
 
     private val mutableState = MutableStateFlow<ConnectionState>(ConnectionState.Disconnected)
     override val state: StateFlow<ConnectionState> = mutableState.asStateFlow()
@@ -105,8 +108,8 @@ class AtvTvConnection internal constructor(
             ConnectionState.Error(ConnectionError.TIMEOUT)
         } catch (expected: SSLException) {
             attached?.let { release(it, lost = false) }
-            // Once open() returned, the pin was verified: a TLS failure now (TLS 1.3) means the TV rejected us.
-            if (attached != null) {
+            // Once open() returned, the pin was verified: a client-cert alert now (TLS 1.3) means the TV rejected us.
+            if (attached != null && tvRejectedClientCert(expected)) {
                 ConnectionState.PairingRequired
             } else {
                 ConnectionState.Error(ConnectionError.TLS_FAILURE)
@@ -207,9 +210,14 @@ class AtvTvConnection internal constructor(
         private const val START_TIMEOUT_MS = 5_000L
         private const val IDLE_TIMEOUT_MS = 15_000
 
-        private fun tlsOpener(identity: ClientIdentity, host: String, port: Int): (ByteArray) -> Socket = { pin ->
+        /** [context] must trust only through the given [PinnedTrustManager]; tests inject a JVM context. */
+        internal fun tlsOpener(
+            host: String,
+            port: Int,
+            context: (PinnedTrustManager) -> SSLContext
+        ): (ByteArray) -> Socket = { pin ->
             val trust = PinnedTrustManager(pin)
-            val s = controlSslContext(identity, trust).socketFactory.createSocket() as SSLSocket
+            val s = context(trust).socketFactory.createSocket() as SSLSocket
             try {
                 s.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
                 s.soTimeout = HANDSHAKE_TIMEOUT_MS
@@ -217,12 +225,30 @@ class AtvTvConnection internal constructor(
                 s
             } catch (e: SSLException) {
                 runCatching { s.close() }
-                throw if (trust.mismatch || trust.verified) RePairRequired() else e
+                // A reset or EOF after the pin verified is a network glitch, not a reason to pair again.
+                throw if (trust.mismatch || (trust.verified && tvRejectedClientCert(e))) RePairRequired() else e
             } catch (e: IOException) {
                 runCatching { s.close() }
                 throw e
             }
         }
+    }
+}
+
+/** Alerts for a refused client cert; JDK spells them `bad_certificate`, BoringSSL `SSLV3_ALERT_BAD_CERTIFICATE`. */
+private val CLIENT_CERT_ALERTS =
+    listOf("certificate_unknown", "bad_certificate", "unknown_ca", "access_denied", "certificate_required")
+private const val MAX_CAUSES = 8
+
+/**
+ * True when [e] is a fatal TLS alert by which the TV refused our client cert. A socket reset, EOF or close
+ * anywhere in the cause chain is a network failure, never a rejection.
+ */
+internal fun tvRejectedClientCert(e: Throwable): Boolean {
+    val chain = generateSequence(e) { it.cause }.take(MAX_CAUSES).toList()
+    if (chain.any { it is SocketException || it is EOFException }) return false
+    return chain.any { t ->
+        t is SSLException && t.message.orEmpty().lowercase().let { m -> CLIENT_CERT_ALERTS.any { it in m } }
     }
 }
 
