@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launch-window theme. Compose draws the UI with RitmotuTheme; this only avoids a flash before it. -->
+<!-- Launch-window theme, dark only. Compose draws the UI with RitmotuTheme; brand_ink here avoids a flash
+     before it and is the splash background (brand guide §2.2). -->
 <resources>
-    <style name="Theme.Ritmotu" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/ritmotu_cloud</item>
-        <item name="android:windowLightStatusBar">true</item>
+    <style name="Theme.Ritmotu" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/brand_ink</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

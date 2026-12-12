@@ -1,31 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hand-converted from assets/brand/ritmotu-logo.svg (512x512 viewBox), unchanged geometry.
-     The 48dp mark is centred in the 108dp adaptive canvas (scale 48/512 = 0.09375), inside the
-     66dp safe zone, with midnight around it as clear space. -->
+<!-- Brand glyph "Guide F": a stem plus TV-guide programme blocks, the second row ending in a live dot.
+     Kept inside the 66dp adaptive-icon safe zone. Geometry is defined in standards/BRAND_KIT.md; do not redraw by hand. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:scaleX="0.09375"
-        android:scaleY="0.09375"
-        android:translateX="30"
-        android:translateY="30">
-        <path
-            android:fillColor="@color/ic_launcher_mark"
-            android:pathData="M112,0H400A112,112 0,0 1,512 112V400A112,112 0,0 1,400 512H112A112,112 0,0 1,0 400V112A112,112 0,0 1,112 0Z" />
-        <path
-            android:pathData="M170,380V132h96a72,72 0,0 1,0 144h-96m96,0l46,64"
-            android:strokeWidth="44"
-            android:strokeColor="@color/ic_launcher_glyph"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round" />
-        <path
-            android:pathData="M340,372a40,40 0,0 1,40 40M340,330a82,82 0,0 1,82 82"
-            android:strokeWidth="22"
-            android:strokeAlpha="0.9"
-            android:strokeColor="@color/ic_launcher_glyph"
-            android:strokeLineCap="round" />
-    </group>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,31 A5,5 0 0 1 45,36 V72 A5,5 0 0 1 35,72 V36 A5,5 0 0 1 40,31 Z M54,31 H57 A5,5 0 0 1 57,41 H54 A5,5 0 0 1 54,31 Z M68,31 A4,5 0 0 1 68,41 A4,5 0 0 1 68,31 Z M54,47 H55 A5,5 0 0 1 55,57 H54 A5,5 0 0 1 54,47 Z M68,47 A5,5 0 0 1 68,57 A5,5 0 0 1 68,47 Z" />
 </vector>
