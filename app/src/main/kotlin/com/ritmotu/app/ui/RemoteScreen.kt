@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -100,8 +101,7 @@ fun RemoteScreen(
                 Modifier
                     .verticalScroll(rememberScrollState())
                     .heightIn(min = maxHeight)
-                    // The bottom pad clears the version stamp drawn in the corner.
-                    .padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 32.dp),
+                    .padding(horizontal = 24.dp, vertical = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
@@ -115,8 +115,9 @@ fun RemoteScreen(
                 }
                 NavPad(press, touchpad, onTouchpadChange)
                 KeyRows.forEach { KeyRow(it, press) }
+                // Part of the scrolling column, so it can never sit on top of a key.
+                VersionStamp(Modifier.align(Alignment.End).offset(x = 24.dp))
             }
-            VersionStamp(Modifier.align(Alignment.BottomEnd))
         }
     }
 }
