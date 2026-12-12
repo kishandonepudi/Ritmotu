@@ -293,9 +293,12 @@ class RemoteViewModel @Inject constructor(
                 }
             }
             c.connect()
-            // A session that never connected (e.g. a mistyped address) is not retried: the user
-            // sees the error and retries by hand. Automatic retries start after the first Connected.
-            c.state.first { it == ConnectionState.Connected }
+            // A TV never reached (e.g. a mistyped address) is not retried: the user sees the error and
+            // retries by hand. Retries start once the TV was reached: Connected, or a lost connection.
+            c.state.first {
+                it == ConnectionState.Connected ||
+                    (it is ConnectionState.Error && it.reason == ConnectionError.CONNECTION_LOST)
+            }
             while (true) {
                 // Waits for a drop worth retrying. Errors outside RETRY (pairing, access, TLS pin) never retry.
                 c.state.first { it is ConnectionState.Error && it.reason in RETRY }

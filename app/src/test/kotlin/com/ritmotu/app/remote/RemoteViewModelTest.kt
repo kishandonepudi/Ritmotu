@@ -262,6 +262,15 @@ class RemoteViewModelTest {
         assertEquals(2, gateway.connections.size)
     }
 
+    @Test fun `a connection lost before Connected is still retried`() {
+        gateway.failWith = ConnectionError.CONNECTION_LOST
+        store.saved = SavedTv("id", "Den", "10.0.0.5", TvPlatform.ANDROID_TV)
+        vm()
+        val c = gateway.connections.single()
+        advance(500)
+        assertEquals(2, c.connects)
+    }
+
     @Test fun `an unreachable TV is retried with growing delays after it had connected`() {
         gateway.paired = true
         store.saved = SavedTv("id", "Den", "10.0.0.5", TvPlatform.ANDROID_TV)
