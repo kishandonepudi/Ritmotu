@@ -90,3 +90,9 @@ No IP, MAC, code, secret, cert bytes, pin or IME text in logs or analytics (D-01
 - − This is an undocumented protocol, so Google can change it. Mitigation: unknown-field tolerance, a version check on `protocol_version`, and a "not supported" state.
 - − A cert rotation on the TV forces the user to re-pair (by design, for security).
 - Tickets are unchanged: RIT-012 (pairing, ≤400 lines) and RIT-013 (control, ≤400 lines) implement this ADR. RIT-015 reviews the cert storage and pinning.
+
+## Amendment: one session per TV (F9)
+A TV may drop an older session when a second one opens with the same client certificate. The quick-settings tile and the home-screen widget therefore reuse the app's open session. `RemoteViewModel` publishes its connection to the `ActiveSession` holder while it is Connected and clears it otherwise. `QuickKeySender` sends through that connection when the TV matches, and opens its own short-lived session (closed after 5 s idle) only when the app has none. It never closes the shared session. A shared send right after a drop can report success for a key that never left; that is accepted.
+
+## Amendment: unsupported devices (F10)
+`NOT_SUPPORTED` is reported only on definite signals: a refused port (ECONNREFUSED) or bytes that are not this protocol. Resets, EOF, timeouts and non-pin TLS failures stay retryable or `TLS_FAILURE`, so a TV that worked before keeps reconnecting after a network blip. A pin mismatch always means re-pairing.
