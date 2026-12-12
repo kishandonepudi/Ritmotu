@@ -27,8 +27,6 @@ Transitive dependencies (for example `kotlinx-coroutines` pulled by AndroidX, Ok
 
 | Asset | License | Copyright line | Upstream | Status |
 |---|---|---|---|---|
-| Plus Jakarta Sans (headings) | SIL Open Font License 1.1 | Copyright 2020 The Plus Jakarta Sans Project Authors | https://github.com/tokotype/PlusJakartaSans | VERIFY copyright line and any Reserved Font Name |
-| Inter (UI text) | SIL Open Font License 1.1 | Copyright (c) 2016 The Inter Project Authors | https://github.com/rsms/inter | VERIFY Reserved Font Name (none expected) |
 | Material Symbols Rounded (icons) | Apache-2.0 | Copyright Google LLC | https://github.com/google/material-design-icons · https://fonts.google.com/icons | OK; VERIFY delivery form (font file vs. vector drawables) |
 
 ## 3. Build-time and test-only tools (not shipped in the APK)
@@ -64,19 +62,13 @@ Listed for completeness. They do not create in-app notice obligations, but their
 - Reproduce the copyright notice, the list of conditions and the disclaimer in the in-app licenses screen.
 - Do not use Google's or the contributors' names to endorse or promote Ritmotu.
 
-**SIL OFL 1.1** (Plus Jakarta Sans, Inter):
-- Bundle the copyright notice and full OFL text with the fonts (brand guidelines: "Bundle the fonts with their licenses"). The in-app licenses screen satisfies this.
-- Do not sell the font files on their own. Embedding them in the app is allowed.
-- If we modify or subset a font in a way that counts as a "Modified Version", do not use any Reserved Font Name for it. VERIFY whether either font declares one.
-- Derivative font files must stay under OFL 1.1.
-
 ## Notes
 **A. EncryptedFile / security-crypto.** AndroidX has announced the deprecation of `androidx.security:security-crypto` – VERIFY current status. This is not a license problem (it is Apache-2.0), but CLAUDE.md §2.4 and ADR-0001 rely on it. QUESTION to CTO / security-engineer: confirm the storage approach before RIT-002 pins it.
 
 **B. Play Billing Library.** It is a closed-source Google binary, not under Apache/MIT/BSD. CLAUDE.md §2.3 and RIT-006 allow only those licenses, yet D-012 and the spec require Play Billing. It is Google's own SDK used as intended (we copy no code), so it is likely acceptable, but the written rule does not cover it. NEEDS-DECISION: the CEO (owner of CLAUDE.md) to approve a documented exception for official Google Play SDKs, with counsel to confirm the license terms. ⚖️
 
 ---
-Full license texts: Apache-2.0 https://www.apache.org/licenses/LICENSE-2.0 · BSD-3-Clause https://opensource.org/license/bsd-3-clause · OFL-1.1 https://openfontlicense.org
+Full license texts: Apache-2.0 https://www.apache.org/licenses/LICENSE-2.0 · BSD-3-Clause https://opensource.org/license/bsd-3-clause
 
 ## Reference implementations (no code included)
 Protocol behaviour was studied, never copied, from: tronikos/androidtvremote2 (Apache-2.0), louis49/androidtv-remote (MIT), Home Assistant androidtv_remote (Apache-2.0). See docs/legal/atv-provenance.md.

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SplashScreen API (31+): brand_ink background; the icon defaults to the adaptive launcher tile. -->
+<resources>
+    <style name="Theme.Ritmotu" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/brand_ink</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowSplashScreenBackground">@color/brand_ink</item>
+    </style>
+</resources>

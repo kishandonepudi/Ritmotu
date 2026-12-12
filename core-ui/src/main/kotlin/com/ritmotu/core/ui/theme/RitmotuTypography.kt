@@ -3,13 +3,10 @@ package com.ritmotu.core.ui.theme
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.FontFamily
 
-// TODO(RIT-004) Bundle Plus Jakarta Sans (headings) and Inter (UI) as res/font files with their OFL.txt
-//  license files and list them in THIRD_PARTY_NOTICES.md. Until then both use the system sans-serif.
-
-/** Heading family (display, headline, title). Brand font: Plus Jakarta Sans. */
+/** Heading family (display, headline, title): system sans, no bundled fonts (brand guide §4). */
 internal val headingFontFamily: FontFamily = FontFamily.SansSerif
 
-/** UI family (body, label). Brand font: Inter. */
+/** UI family (body, label): system sans. */
 internal val bodyFontFamily: FontFamily = FontFamily.SansSerif
 
 private val baseline = Typography()

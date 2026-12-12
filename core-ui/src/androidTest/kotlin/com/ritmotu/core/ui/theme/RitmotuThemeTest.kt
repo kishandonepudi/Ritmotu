@@ -24,51 +24,39 @@ class RitmotuThemeTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun lightThemeProvidesLightScheme() {
+    fun themeProvidesDarkFreetiaScheme() {
         var scheme: ColorScheme? = null
         composeRule.setContent {
-            RitmotuTheme(darkTheme = false) { scheme = MaterialTheme.colorScheme }
+            RitmotuTheme { scheme = MaterialTheme.colorScheme }
         }
         composeRule.waitForIdle()
 
-        assertEquals(RitmotuColors.cloud, scheme?.background)
-        assertEquals(RitmotuColors.midnight, scheme?.onBackground)
-        assertEquals(RitmotuColors.coralInk, scheme?.primary)
-    }
-
-    @Test
-    fun darkThemeProvidesDarkScheme() {
-        var scheme: ColorScheme? = null
-        composeRule.setContent {
-            RitmotuTheme(darkTheme = true) { scheme = MaterialTheme.colorScheme }
-        }
-        composeRule.waitForIdle()
-
-        assertEquals(RitmotuColors.midnight, scheme?.background)
-        assertEquals(RitmotuColors.cloud, scheme?.onBackground)
-        assertEquals(RitmotuColors.coral, scheme?.primary)
+        assertEquals(RitmotuColors.brandInk, scheme?.background)
+        assertEquals(RitmotuColors.textPrimary, scheme?.onBackground)
+        assertEquals(RitmotuColors.brandBlue, scheme?.primary)
+        // Brand guide §3: labels on brand_blue fills use brand_ink.
+        assertEquals(RitmotuColors.brandInk, scheme?.onPrimary)
+        assertEquals(RitmotuColors.surface, scheme?.surfaceContainerHigh)
+        assertEquals(RitmotuColors.surfaceVariant, scheme?.surfaceVariant)
+        assertEquals(RitmotuColors.textMuted, scheme?.onSurfaceVariant)
     }
 
     @Test
     fun textPairsMeetWcagAa() {
-        val light = textPairs(ritmotuLightColorScheme) + lightAccentTextPairs(ritmotuLightColorScheme)
-        listOf("light" to light, "dark" to textPairs(ritmotuDarkColorScheme)).forEach { (name, pairs) ->
-            pairs.forEach { (role, pair) ->
-                val ratio = contrast(pair.first, pair.second)
-                assertTrue("$name $role contrast $ratio < $WCAG_AA_TEXT", ratio >= WCAG_AA_TEXT)
-            }
+        val pairs = textPairs(ritmotuColorScheme) + accentTextPairs(ritmotuColorScheme)
+        pairs.forEach { (role, pair) ->
+            val ratio = contrast(pair.first, pair.second)
+            assertTrue("$role contrast $ratio < $WCAG_AA_TEXT", ratio >= WCAG_AA_TEXT)
         }
     }
 
     @Test
     fun everySchemeRoleIsABrandToken() {
         val tokens = RitmotuColors.all.map { it.value.toLong() }
-        listOf("light" to ritmotuLightColorScheme, "dark" to ritmotuDarkColorScheme).forEach { (name, s) ->
-            val roles = colorRoles(s)
-            assertTrue("$name: only ${roles.size} color roles found", roles.size >= MIN_COLOR_ROLES)
-            roles.forEach { (role, value) ->
-                assertTrue("$name $role is not a brand token", value in tokens)
-            }
+        val roles = colorRoles(ritmotuColorScheme)
+        assertTrue("only ${roles.size} color roles found", roles.size >= MIN_COLOR_ROLES)
+        roles.forEach { (role, value) ->
+            assertTrue("$role is not a brand token", value in tokens)
         }
     }
 
@@ -81,11 +69,13 @@ class RitmotuThemeTest {
         .filter { it.returnType == Long::class.javaPrimitiveType }
         .associate { it.name.substringBefore('-') to it.invoke(s) as Long }
 
-    /** Accent roles used as text or icons directly on light surfaces (D-022 ink tokens). */
-    private fun lightAccentTextPairs(s: ColorScheme): Map<String, Pair<Color, Color>> = mapOf(
+    /** Accent roles used as text or icons directly on backgrounds, cards and keys. */
+    private fun accentTextPairs(s: ColorScheme): Map<String, Pair<Color, Color>> = mapOf(
         "primary/surface" to (s.primary to s.surface),
-        "secondary/surface" to (s.secondary to s.surface),
-        "error/surface" to (s.error to s.surface)
+        "primary/surfaceContainerHigh" to (s.primary to s.surfaceContainerHigh),
+        "primary/surfaceVariant" to (s.primary to s.surfaceVariant),
+        "error/surface" to (s.error to s.surface),
+        "error/surfaceContainerHigh" to (s.error to s.surfaceContainerHigh)
     )
 
     private fun textPairs(s: ColorScheme): Map<String, Pair<Color, Color>> = mapOf(

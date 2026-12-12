@@ -11,14 +11,14 @@ Prepared by: Legal & Compliance (AI agent), for outside trademark counsel · Dra
 | # | Mark | Type | Priority |
 |---|---|---|---|
 | A | **RITMOTU** | Word mark (standard characters) | Primary |
-| B | Logo at `assets/brand/ritmotu-logo.svg`: a coral (#FF5A4E) rounded square with a white "R" whose leg ends in signal arcs | Device / figurative mark | Optional |
+| B | The **Freetia tile** used unchanged as Ritmotu's logo (`assets/brand/ritmotu-logo.svg`): a blue-to-violet (#4C8DFF → #8B5CF6) gradient rounded square with a white "Guide F" glyph. Ritmotu is a Freetia sub-brand; the tile is cleared and filed once for the Freetia family (Freetia kit §2.3, `FreetiaTV/standards/TRADEMARK_LOG.md`, classes 9, 38, 41). The retired coral "R" mark is withdrawn and must not be searched or filed. | Device / figurative mark (Freetia family) | Not filed under this request |
 | C | "Ritmotu – TV Remote" | Store title | Not proposed for filing |
 
 Questions on the marks:
-- ⚖️ Should we file A only, or A + B? If B, should it be filed in color or in black and white?
+- ⚖️ We propose filing A only here; B belongs to the Freetia family filing. Does the Freetia tile filing (classes 9, 38, 41) need class 42 added to cover its use as Ritmotu's icon, or is class 9 sufficient?
 - ⚖️ Is C worth protecting at all, given "TV Remote" is descriptive? Our assumption is that A covers the distinctive element.
 - ⚖️ "Ritmotu" is a coined word. "Ritmo" means "rhythm" in Spanish, Italian and Portuguese. Does this affect distinctiveness or confusion, and does the USPTO need a translation statement?
-- ⚖️ Who owns the copyright in the logo (designer or tool assignment)? Please check this before filing B. **[CEO to provide the logo's creation and assignment record.]**
+- ⚖️ Copyright in the Freetia tile is handled in the Freetia family record. **[CEO to confirm the Freetia tile's creation and assignment record is held there.]**
 
 ## 3. Goods and services
 The app finds TVs and streaming media players on the local network, pairs with them securely, and sends remote-control commands: navigation, playback, volume, power, a text keyboard, app launching and, optionally, Wake-on-LAN. Future paid features may include widgets and quick-settings tiles inside the same app. ⚖️ Please draft the final specifications. Below are our suggested starting points only (they are not checked against the USPTO ID Manual, TMclass or the India classification).

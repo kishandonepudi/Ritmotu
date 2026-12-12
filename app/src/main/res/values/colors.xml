@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launcher icon and launch-window colors only, copied from assets/brand/ritmotu-logo.svg and the
-     brand tokens (G4). UI colors live in core-ui (RitmotuColors). -->
+<!-- Freetia brand tokens (docs/03-BRAND-GUIDELINES.md §3, gate G4). Names match the kit; core-ui
+     RitmotuColors holds the full set; only tokens used by resources live here. Change both together. -->
 <resources>
-    <color name="ritmotu_midnight">#FF0F1226</color>
-    <color name="ritmotu_cloud">#FFF5F6FA</color>
-    <color name="ic_launcher_background">@color/ritmotu_midnight</color>
-    <!-- ritmotu.coral: logo rounded square -->
-    <color name="ic_launcher_mark">#FFFF5A4E</color>
-    <!-- Logo "R" and signal arcs (white in the SVG source) -->
-    <color name="ic_launcher_glyph">#FFFFFFFF</color>
+    <color name="brand_blue">#FF4C8DFF</color>
+    <color name="brand_violet">#FF8B5CF6</color>
+    <color name="brand_ink">#FF0B0E14</color>
+    <color name="surface">#FF161B26</color>
 </resources>
