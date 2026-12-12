@@ -44,19 +44,19 @@ jobs:
           umask 077
           printf '%s' "$UPLOAD_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
 
-      # TODO(android-engineer): confirm AGP injected signing for bundles, or add a signingConfig
-      # that reads these env vars. Values come from env, never echoed.
+      # app/build.gradle.kts builds the `upload` signingConfig from these env vars (unsigned
+      # when absent). Values stay in env, never on the command line or in logs.
       - name: Build signed release bundle
         env:
-          KS_PASS: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+          RITMOTU_UPLOAD_STORE_FILE: ${{ runner.temp }}/upload.jks
+          RITMOTU_UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          RITMOTU_UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          RITMOTU_UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
         run: |
-          ./gradlew bundleRelease --console=plain --no-configuration-cache \
-            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/upload.jks" \
-            -Pandroid.injected.signing.store.password="$KS_PASS" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASS"
+          set -euo pipefail
+          ./gradlew :app:bundleRelease --console=plain --no-configuration-cache
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep "jar verified" > /dev/null \
+            || { echo "::error::release bundle is not signed"; exit 1; }
 
       - name: Upload to Play internal track
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
@@ -64,6 +64,7 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.ritmotu.tvremote
           releaseFiles: app/build/outputs/bundle/release/*.aab
+          mappingFile: app/build/outputs/mapping/release/mapping.txt
           track: internal
           status: completed
 

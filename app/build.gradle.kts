@@ -4,6 +4,15 @@ plugins {
     alias(libs.plugins.ritmotu.android.hilt)
 }
 
+// Upload signing comes from CI env (release.yml, Environment `release`) only. Without all four
+// variables the release build stays unsigned. Never commit keystores or passwords.
+val uploadSigning = listOf(
+    "RITMOTU_UPLOAD_STORE_FILE",
+    "RITMOTU_UPLOAD_STORE_PASSWORD",
+    "RITMOTU_UPLOAD_KEY_ALIAS",
+    "RITMOTU_UPLOAD_KEY_PASSWORD",
+).map { providers.environmentVariable(it).orNull?.takeIf(String::isNotBlank) }
+
 android {
     namespace = "com.ritmotu.app"
     defaultConfig {
@@ -13,6 +22,18 @@ android {
     }
     buildFeatures {
         buildConfig = true
+    }
+    if (uploadSigning.all { it != null }) {
+        val (storePath, storePass, alias, keyPass) = uploadSigning.map { it!! }
+        signingConfigs {
+            create("upload") {
+                storeFile = file(storePath)
+                storePassword = storePass
+                keyAlias = alias
+                keyPassword = keyPass
+            }
+        }
+        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("upload")
     }
 }
 
