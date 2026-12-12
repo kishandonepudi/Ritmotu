@@ -22,12 +22,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Quick-settings Power tile for the last TV you used (F9).
 - Home-screen widget with Power, volume, Mute and Home (F9).
 - A clear message when a device isn't supported, for example Fire TV devices on Vega OS (F10).
+- About screen with the app version, the publisher and the compatibility disclaimer.
+- The privacy policy and open-source licences can be read inside the app.
+- The remote remembers whether you last used the touchpad or the D-pad.
+
+### Changed
+- New look: Ritmotu is now part of the Freetia family, with the Freetia tile icon and a dark theme.
+- If the very first connection to a TV fails, for example because of a mistyped IP address, the app shows the error and a Retry button instead of retrying on its own.
 
 ### Fixed
 - The client key is now created before the TLS handshake asks for it, so Android TV pairing no longer fails at that step.
 - The widget and tile cap how many quick presses can wait in line, and they reuse the open connection.
 - Cancelled touchpad gestures are ignored, so they no longer send a stray key.
 - A device is shown as unsupported only when there is a clear sign that it is, not on a guess.
+- The app asks you to pair again only when the TV actually rejects it, not after a short network drop.
+- On small phones the version number no longer covers the bottom row of keys.
 
 ### Known limits
 - Sending keys to Android TV and Google TV devices has not been tested on a real TV yet.
