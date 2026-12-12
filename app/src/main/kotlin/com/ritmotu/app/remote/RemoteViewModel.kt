@@ -28,6 +28,15 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
+/** One queued input for the TV. [Typed.toString] hides the text, which must never be logged. */
+private sealed interface Input {
+    data class Key(val key: RemoteKey) : Input
+
+    class Typed(val text: String) : Input {
+        override fun toString() = "Typed(${text.length} chars)"
+    }
+}
+
 /** Pairing dialog state: [awaitingCode] once the TV shows its code; [error] from the last step. */
 data class PairingUi(val awaitingCode: Boolean, val error: ConnectionError? = null)
 
@@ -45,7 +54,7 @@ data class RemoteUiState(
     val reconnecting: Boolean = false
 )
 
-/** Drives the remote screen: pick a TV (F1/F2), pair (F3), send keys (F5), reconnect the last TV (F8). */
+/** Drives the remote screen: pick a TV (F1/F2), pair (F3), send keys (F5) and text (F7), reconnect the last TV (F8). */
 @Suppress("TooManyFunctions") // One public handler per UI event of the remote screen.
 @HiltViewModel
 class RemoteViewModel @Inject constructor(
@@ -69,15 +78,23 @@ class RemoteViewModel @Inject constructor(
         combine(gateway.lanAvailable(), foreground) { lan, visible -> lan && visible }
             .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
-    // One consumer, so key presses reach the TV in the order they were pressed.
-    private val keys = Channel<RemoteKey>(KEY_BUFFER, BufferOverflow.DROP_OLDEST)
+    // One consumer, so keys and text reach the TV in the order they were given.
+    private val keys = Channel<Input>(KEY_BUFFER, BufferOverflow.DROP_OLDEST)
 
     init {
         viewModelScope.launch {
-            for (key in keys) {
-                // Keys pressed while not connected are dropped, not queued (ADR-0004).
+            for (input in keys) {
+                // Input while not connected is dropped, not queued (ADR-0004).
                 val c = connection
-                if (c?.state?.value == ConnectionState.Connected) c.send(key)
+                if (c?.state?.value != ConnectionState.Connected) continue
+                try {
+                    when (input) {
+                        is Input.Key -> c.send(input.key)
+                        is Input.Typed -> c.sendText(input.text)
+                    }
+                } catch (expected: IllegalArgumentException) {
+                    // type() already removes what the protocols reject; one bad input must not stop the queue.
+                }
             }
         }
         store.last()?.let(::open)
@@ -123,7 +140,13 @@ class RemoteViewModel @Inject constructor(
     }
 
     fun press(key: RemoteKey) {
-        keys.trySend(key)
+        keys.trySend(Input.Key(key))
+    }
+
+    /** Keyboard text (F7). Control characters are removed; both protocols reject them. Never logged. */
+    fun type(text: String) {
+        val clean = text.filterNot(Char::isISOControl).take(MAX_TEXT).dropLastWhile(Char::isHighSurrogate)
+        if (clean.isNotBlank()) keys.trySend(Input.Typed(clean))
     }
 
     fun reconnect() {
@@ -255,6 +278,9 @@ class RemoteViewModel @Inject constructor(
 
         /** Keys queued while a send is in flight; older ones are dropped first (ADR-0004: stale keys are worse). */
         const val KEY_BUFFER = 8
+
+        /** The shorter of the two protocol limits (both are 500). */
+        const val MAX_TEXT = 500
 
         /** Transient failures. A pin mismatch (TLS) or a refusal on the TV needs the user, not a retry. */
         val RETRY = setOf(ConnectionError.CONNECTION_LOST, ConnectionError.TIMEOUT, ConnectionError.UNREACHABLE)

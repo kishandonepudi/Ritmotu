@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -21,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -30,6 +32,9 @@ import com.ritmotu.core.data.connection.TvPlatform
 import com.ritmotu.core.discovery.DiscoveredTv
 
 private const val CODE_LENGTH = 6
+
+/** Both protocols accept up to 500 characters at once. */
+private const val MAX_TEXT = 500
 
 /** Lists TVs found on the Wi-Fi (F1) and takes a manual IP address (F2). */
 @Composable
@@ -161,5 +166,34 @@ fun FireTvSetupDialog(tvName: String, onContinue: () -> Unit, onCancel: () -> Un
         },
         confirmButton = { TextButton(onClick = onContinue) { Text("Connect") } },
         dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } }
+    )
+}
+
+/** Keyboard text to the TV (F7): typed here, sent in one go to the TV's focused text field. */
+@Composable
+fun KeyboardDialog(onSend: (String) -> Unit, onDismiss: () -> Unit) {
+    var text by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Type on the TV") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Select a text field on the TV first, such as search.")
+                Text("Fire TV accepts plain letters and numbers best.")
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it.take(MAX_TEXT).dropLastWhile(Char::isHighSurrogate) },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(onSend = { if (text.isNotBlank()) onSend(text) }),
+                    singleLine = true,
+                    label = { Text("Text") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSend(text) }, enabled = text.isNotBlank()) { Text("Send") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } }
     )
 }

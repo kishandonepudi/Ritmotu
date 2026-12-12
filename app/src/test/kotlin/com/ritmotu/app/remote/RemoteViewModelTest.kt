@@ -39,7 +39,11 @@ class RemoteViewModelTest {
             if (state.value == ConnectionState.Connected) sent += key
         }
 
-        override suspend fun sendText(s: String) = Unit
+        val typed = mutableListOf<String>()
+
+        override suspend fun sendText(s: String) {
+            if (state.value == ConnectionState.Connected) typed += s
+        }
 
         override suspend fun disconnect() {
             state.value = ConnectionState.Disconnected
@@ -262,5 +266,27 @@ class RemoteViewModelTest {
         assertEquals(600L, Backoff { 1.2 }.next())
         val high = Backoff { 1.2 }
         assertEquals(30_000L, List(8) { high.next() }.last())
+    }
+
+    @Test fun `typed text reaches the TV in order with keys, cleaned and capped`() {
+        gateway.paired = true
+        store.saved = SavedTv("id", "Den", "10.0.0.5", TvPlatform.ANDROID_TV)
+        val vm = vm()
+        val c = gateway.connections.single()
+        vm.type("  ")
+        vm.type("news\n\ttoday")
+        vm.press(RemoteKey.OK)
+        vm.type("x".repeat(600))
+        vm.type("y".repeat(499) + "\uD83D\uDE00")
+        assertEquals(listOf("newstoday", "x".repeat(500), "y".repeat(499)), c.typed)
+        assertEquals(listOf(RemoteKey.OK), c.sent)
+    }
+
+    @Test fun `text typed while disconnected is dropped`() {
+        gateway.failWith = ConnectionError.ACCESS_DENIED
+        store.saved = SavedTv("id", "Den", "10.0.0.5", TvPlatform.FIRE_TV)
+        val vm = vm()
+        vm.type("hello")
+        assertTrue(gateway.connections.single().typed.isEmpty())
     }
 }

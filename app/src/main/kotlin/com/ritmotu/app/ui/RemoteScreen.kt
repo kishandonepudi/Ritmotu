@@ -48,6 +48,7 @@ fun RemoteScreen(
     onFind: () -> Unit,
     onRetry: () -> Unit,
     onKey: (RemoteKey) -> Unit,
+    onKeyboard: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val haptics = LocalHapticFeedback.current
@@ -67,6 +68,7 @@ fun RemoteScreen(
             Header(status, showRetry, onFind, onRetry)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 KeyButton("Power", RemoteKey.POWER, press, MaterialTheme.colorScheme.primaryContainer)
+                PadButton("Keyboard", onKeyboard)
                 KeyButton("Mute", RemoteKey.MUTE, press)
             }
             DPad(press)
@@ -195,9 +197,12 @@ private fun KeyButton(
     key: RemoteKey,
     press: (RemoteKey) -> Unit,
     container: Color = MaterialTheme.colorScheme.surfaceVariant
-) {
+) = PadButton(label, { press(key) }, container)
+
+@Composable
+private fun PadButton(label: String, onClick: () -> Unit, container: Color = MaterialTheme.colorScheme.surfaceVariant) {
     Surface(
-        onClick = { press(key) },
+        onClick = onClick,
         modifier = Modifier.size(width = KeyWidth, height = KeyHeight),
         shape = RoundedCornerShape(KeyCorner),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
