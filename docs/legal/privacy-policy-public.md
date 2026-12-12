@@ -26,7 +26,7 @@ Ritmotu finds TVs on your local network and sends remote-control commands to the
 | Text you type with the in-app keyboard | To type into your TV's search or text fields | Directly to your TV; not stored or logged by the app | No |
 | Your phone's model and maker name and the app version | Android TV / Google TV asks for these when you pair, so it can show which device is connected | Directly to your TV over your local network | No |
 | Pairing keys (Android TV / Google TV) | So your TV remembers your phone | The app's key is kept in Android Keystore; your TV's certificate fingerprint is stored encrypted on your phone | No |
-| ADB key (Fire TV) | So your Fire TV recognizes your phone after you tap "Allow" | Stored in the app's private storage on your phone (other apps cannot read it); not included in Android backup | No |
+| ADB key (Fire TV) | So your Fire TV recognizes your phone after you tap "Allow" | Stored encrypted in the app's private storage on your phone (other apps cannot read it); not included in Android backup | No |
 | Settings (for example whether the touchpad is on) | To remember your choices | Stored in the app's private storage on your phone | No |
 
 **How your connection is protected.** Connections to Android TV and Google TV devices use encryption (TLS). Fire TV control uses ADB (Android Debug Bridge) over your local network. That connection is checked with a key you approve on the TV, but the commands themselves are **not encrypted** on your local network. Only use Fire TV control on a network you trust. The app shows this warning on the Fire TV setup screen.
@@ -79,7 +79,7 @@ We do not hold personal data about you, so in most cases there is nothing for us
 Ritmotu is a general-audience utility and is not directed at children under 13. We do not knowingly collect personal information from children, and the app collects no personal information from anyone (COPPA). If you believe a child has sent us data (for example by email), contact gvlandcompany@gmail.com and we will delete it.
 
 ## 10. Security
-The Android TV / Google TV pairing key is kept in Android Keystore and your TV's certificate fingerprint is stored encrypted. The Fire TV (ADB) key is kept in the app's private storage, which other apps cannot read. The app never writes keys, PINs, IP addresses or typed text to its logs. No method of storage or transfer is perfectly secure, but we design the app so your data never leaves your phone and home network.
+The Android TV / Google TV pairing key is kept in Android Keystore and your TV's certificate fingerprint is stored encrypted. The Fire TV (ADB) key is stored encrypted in the app's private storage, which other apps cannot read, with the encryption key held in Android Keystore. The app never writes keys, PINs, IP addresses or typed text to its logs. No method of storage or transfer is perfectly secure, but we design the app so your data never leaves your phone and home network.
 
 ## 11. Changes to this policy
 If we change how the app handles data, we will update this policy and the "Last updated" date before the change ships. If a change means we would collect new data, we will ask for your consent in the app first.
