@@ -63,7 +63,7 @@ abstract class CopyLegalDocs : DefaultTask() {
 
 val copyLegalDocs = tasks.register<CopyLegalDocs>("copyLegalDocs") {
     privacyPolicy.set(rootProject.layout.projectDirectory.file("docs/legal/privacy-policy-public.md"))
-    notices.set(rootProject.layout.projectDirectory.file("THIRD_PARTY_NOTICES.md"))
+    notices.set(rootProject.layout.projectDirectory.file("docs/legal/third-party-notices-public.md"))
     outputDir.set(layout.buildDirectory.dir("generated/legalAssets"))
 }
 
