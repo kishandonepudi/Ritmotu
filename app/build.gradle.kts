@@ -5,12 +5,12 @@ plugins {
 }
 
 // Upload signing comes from CI env (release.yml, Environment `release`) only. Without all four
-// variables the release build stays unsigned. Never commit keystores or passwords.
+// variables the release build stays unsigned.
 val uploadSigning = listOf(
     "RITMOTU_UPLOAD_STORE_FILE",
     "RITMOTU_UPLOAD_STORE_PASSWORD",
     "RITMOTU_UPLOAD_KEY_ALIAS",
-    "RITMOTU_UPLOAD_KEY_PASSWORD",
+    "RITMOTU_UPLOAD_KEY_PASSWORD"
 ).map { providers.environmentVariable(it).orNull?.takeIf(String::isNotBlank) }
 
 android {
