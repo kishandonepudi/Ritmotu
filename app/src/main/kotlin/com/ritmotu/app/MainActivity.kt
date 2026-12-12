@@ -13,6 +13,8 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import com.ritmotu.app.remote.RemoteViewModel
 import com.ritmotu.app.ui.FireTvSetupDialog
+import com.ritmotu.app.ui.InfoPage
+import com.ritmotu.app.ui.InfoPages
 import com.ritmotu.app.ui.KeyboardDialog
 import com.ritmotu.app.ui.PairingDialog
 import com.ritmotu.app.ui.RemoteScreen
@@ -48,20 +50,28 @@ class MainActivity : ComponentActivity() {
             RitmotuTheme {
                 val ui by viewModel.ui.collectAsState()
                 var keyboardOpen by rememberSaveable { mutableStateOf(false) }
+                var info by rememberSaveable { mutableStateOf<InfoPage?>(null) }
                 var touchpad by rememberSaveable { mutableStateOf(uiPrefs.getBoolean(KEY_TOUCHPAD, false)) }
-                RemoteScreen(
-                    status = statusText(ui.tvName, ui.connection, ui.platform, ui.reconnecting),
-                    showRetry = ui.connection is ConnectionState.Error,
-                    onFind = viewModel::openPicker,
-                    onRetry = viewModel::reconnect,
-                    onKey = viewModel::press,
-                    onKeyboard = { keyboardOpen = true },
-                    touchpad = touchpad,
-                    onTouchpadChange = { on ->
-                        touchpad = on
-                        uiPrefs.edit { putBoolean(KEY_TOUCHPAD, on) }
-                    }
-                )
+                // Full pages, not dialogs: the legal text is long and needs to scroll.
+                val page = info
+                if (page != null) {
+                    InfoPages(page) { info = it }
+                } else {
+                    RemoteScreen(
+                        status = statusText(ui.tvName, ui.connection, ui.platform, ui.reconnecting),
+                        showRetry = ui.connection is ConnectionState.Error,
+                        onFind = viewModel::openPicker,
+                        onAbout = { info = InfoPage.ABOUT },
+                        onRetry = viewModel::reconnect,
+                        onKey = viewModel::press,
+                        onKeyboard = { keyboardOpen = true },
+                        touchpad = touchpad,
+                        onTouchpadChange = { on ->
+                            touchpad = on
+                            uiPrefs.edit { putBoolean(KEY_TOUCHPAD, on) }
+                        }
+                    )
+                }
                 if (keyboardOpen) {
                     KeyboardDialog(
                         onSend = { text ->

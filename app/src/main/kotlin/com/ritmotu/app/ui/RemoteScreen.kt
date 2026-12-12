@@ -34,6 +34,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -64,7 +65,7 @@ private val KeyCorner = 20.dp
 private val BrandTileSize = 30.dp
 private val BrandTileGap = 12.dp
 private const val WORDMARK_TRACKING_EM = -0.005f
-private val WordmarkTracking = WORDMARK_TRACKING_EM.em
+internal val WordmarkTracking = WORDMARK_TRACKING_EM.em
 private const val VERSION_STAMP_ALPHA = 0.45f
 
 /** Test tag of the connection status line. */
@@ -79,6 +80,7 @@ fun RemoteScreen(
     status: String,
     showRetry: Boolean,
     onFind: () -> Unit,
+    onAbout: () -> Unit,
     onRetry: () -> Unit,
     onKey: (RemoteKey) -> Unit,
     onKeyboard: () -> Unit,
@@ -103,7 +105,7 @@ fun RemoteScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                Header(status, showRetry, onFind, onRetry)
+                Header(status, showRetry, onFind, onRetry, onAbout)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     val share = Modifier.weight(1f, fill = false)
                     val power = MaterialTheme.colorScheme.primaryContainer
@@ -173,7 +175,7 @@ private fun errorText(tvName: String?, reason: ConnectionError, platform: TvPlat
 
 /** Brand guide §7: versionName then versionCode, muted at 45% alpha, hidden from TalkBack. */
 @Composable
-private fun VersionStamp(modifier: Modifier = Modifier) {
+internal fun VersionStamp(modifier: Modifier = Modifier) {
     Text(
         "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
         modifier.padding(end = 24.dp, bottom = 8.dp).clearAndSetSemantics {},
@@ -183,7 +185,7 @@ private fun VersionStamp(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Header(status: String, showRetry: Boolean, onFind: () -> Unit, onRetry: () -> Unit) {
+private fun Header(status: String, showRetry: Boolean, onFind: () -> Unit, onRetry: () -> Unit, onAbout: () -> Unit) {
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -213,7 +215,11 @@ private fun Header(status: String, showRetry: Boolean, onFind: () -> Unit, onRet
             )
             if (showRetry) TextButton(onClick = onRetry) { Text("Retry") }
         }
-        FilledTonalButton(onClick = onFind) { Text("Find TV") }
+        // About is rarely used, so a text button under Find TV keeps the header uncluttered.
+        Column(horizontalAlignment = Alignment.End) {
+            FilledTonalButton(onClick = onFind) { Text("Find TV") }
+            TextButton(onClick = onAbout) { Text(stringResource(R.string.about_open)) }
+        }
     }
 }
 

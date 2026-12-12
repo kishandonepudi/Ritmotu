@@ -49,6 +49,7 @@ class RemoteScreenAccessibilityTest {
                 status,
                 showRetry = false,
                 onFind = {},
+                onAbout = {},
                 onRetry = {},
                 onKey = {},
                 onKeyboard = {},
