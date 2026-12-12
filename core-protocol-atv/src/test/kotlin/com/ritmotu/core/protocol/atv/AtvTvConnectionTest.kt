@@ -9,6 +9,7 @@ import com.ritmotu.core.protocol.atv.proto.ControlPingRequest
 import com.ritmotu.core.protocol.atv.proto.ControlStart
 import java.net.ServerSocket
 import java.net.Socket
+import javax.net.ssl.SSLHandshakeException
 import kotlin.concurrent.thread
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -102,5 +103,40 @@ class AtvTvConnectionTest {
         val c = connection()
         c.connect()
         assertEquals(ConnectionState.Error(ConnectionError.UNREACHABLE), c.state.value)
+    }
+
+    @Test fun `peer that sends non-protocol bytes is not supported`() = runBlocking {
+        thread {
+            server.accept().use { peer ->
+                peer.getOutputStream().apply { write(byteArrayOf(3, -1, -1, -1)) }.flush()
+                runCatching { peer.getInputStream().read() }
+            }
+        }
+        val c = connection()
+        c.connect()
+        assertEquals(ConnectionState.Error(ConnectionError.NOT_SUPPORTED), c.state.value)
+    }
+
+    @Test fun `TLS handshake reset without a pin mismatch stays a TLS failure`() = runBlocking {
+        val c = AtvTvConnection("id", pins, info, Dispatchers.IO) { throw SSLHandshakeException("connection reset") }
+        c.connect()
+        assertEquals(ConnectionState.Error(ConnectionError.TLS_FAILURE), c.state.value)
+    }
+
+    @Test fun `error frame after start is a lost connection, so it is retried`() = runBlocking {
+        fakeTv { s ->
+            s.send(ControlFrame.newBuilder().setError(ControlError.newBuilder().setValue(true)).build())
+            runCatching { s.receive() }
+        }
+        val c = connection()
+        c.connect()
+        val lost = withTimeout(5_000) { c.state.first { it is ConnectionState.Error } }
+        assertEquals(ConnectionState.Error(ConnectionError.CONNECTION_LOST), lost)
+    }
+
+    @Test fun `pin mismatch is never reported as not supported`() = runBlocking {
+        val c = AtvTvConnection("id", pins, info, Dispatchers.IO) { throw AtvTvConnection.RePairRequired() }
+        c.connect()
+        assertEquals(ConnectionState.PairingRequired, c.state.value)
     }
 }

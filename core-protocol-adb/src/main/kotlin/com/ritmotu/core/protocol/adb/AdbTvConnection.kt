@@ -1,5 +1,7 @@
 package com.ritmotu.core.protocol.adb
 
+import android.system.ErrnoException
+import android.system.OsConstants
 import com.ritmotu.core.data.connection.ConnectionError
 import com.ritmotu.core.data.connection.ConnectionState
 import com.ritmotu.core.data.connection.RemoteKey
@@ -10,8 +12,10 @@ import dadb.AdbKeyPair
 import dadb.AdbShellStream
 import dadb.AdbTimeoutException
 import dadb.Dadb
+import java.io.EOFException
 import java.io.IOException
 import java.net.ConnectException
+import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineDispatcher
@@ -30,7 +34,8 @@ import kotlinx.coroutines.withContext
  * Fire TV session over ADB/TCP :5555 (ADR-0002). Keeps one long-lived `shell:` stream and writes only
  * [AdbCommand]s from [AdbCommandBuilder] to it. Never logs the host, the key or typed text.
  *
- * A refused port (ADB debugging off, or not an ADB device) ends in [ConnectionError.NOT_SUPPORTED] (F10).
+ * A refused port (ADB debugging off, or Vega OS with no ADB) or a malformed ADB reply
+ * ends in [ConnectionError.NOT_SUPPORTED] (F10, ADR-0002), which the caller does not retry.
  */
 class AdbTvConnection internal constructor(
     private val host: String,
@@ -67,6 +72,13 @@ class AdbTvConnection internal constructor(
                 } catch (e: IOException) {
                     closeQuietly()
                     ConnectionState.Error(e.toConnectionError())
+                } catch (expected: IllegalStateException) {
+                    // A malformed reply that the ADB client rejects without an IOException.
+                    closeQuietly()
+                    ConnectionState.Error(ConnectionError.NOT_SUPPORTED)
+                } catch (expected: IllegalArgumentException) {
+                    closeQuietly()
+                    ConnectionState.Error(ConnectionError.NOT_SUPPORTED)
                 }
         }
     }
@@ -136,9 +148,16 @@ class AdbTvConnection internal constructor(
         is AdbAuthException -> ConnectionError.ACCESS_DENIED
 
         is AdbConnectException ->
-            when (cause) {
-                is ConnectException -> ConnectionError.NOT_SUPPORTED
+            when (val root = rootCause()) {
                 is SocketTimeoutException -> ConnectionError.TIMEOUT
+
+                // Only a definite refusal (no ADB on :5555: debugging off, or Vega OS) is unsupported.
+                is ConnectException ->
+                    if (root.isRefused()) ConnectionError.NOT_SUPPORTED else ConnectionError.UNREACHABLE
+
+                // The peer hung up or reset mid-handshake: may be a blip, so let the caller retry.
+                is EOFException, is SocketException -> ConnectionError.CONNECTION_LOST
+
                 else -> ConnectionError.UNREACHABLE
             }
 
@@ -154,4 +173,13 @@ class AdbTvConnection internal constructor(
         fun createDadb(host: String, port: Int, keyPair: AdbKeyPair): Dadb =
             Dadb.create(host, port, keyPair, connectTimeout = CONNECT_TIMEOUT_MS)
     }
+}
+
+/** The first cause that is not an ADB wrapper; coroutine stack-trace recovery can add wrapper copies. */
+private fun Throwable.rootCause(): Throwable? =
+    generateSequence(cause) { it.cause }.firstOrNull { it !is AdbConnectException }
+
+private fun Throwable.isRefused(): Boolean = generateSequence(this) { it.cause }.any {
+    (it is ErrnoException && it.errno == OsConstants.ECONNREFUSED) ||
+        it.message.orEmpty().contains("ECONNREFUSED")
 }

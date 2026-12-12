@@ -1,5 +1,6 @@
 package com.ritmotu.core.protocol.atv
 
+import com.google.protobuf.InvalidProtocolBufferException
 import com.ritmotu.core.data.connection.ConnectionError
 import com.ritmotu.core.data.connection.ConnectionState
 import com.ritmotu.core.data.connection.RemoteKey
@@ -225,10 +226,11 @@ class AtvTvConnection internal constructor(
     }
 }
 
+/** Handshake failures only: once `started`, every read-loop failure is CONNECTION_LOST (retried). */
 private fun errorFor(e: IOException): ConnectionError = when (e) {
     is SocketTimeoutException -> ConnectionError.TIMEOUT
     is SSLException -> ConnectionError.TLS_FAILURE
-    is FrameException, is TvReportedError -> ConnectionError.NOT_SUPPORTED
+    is FrameException, is InvalidProtocolBufferException, is TvReportedError -> ConnectionError.NOT_SUPPORTED
     else -> ConnectionError.UNREACHABLE
 }
 

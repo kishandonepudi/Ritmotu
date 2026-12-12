@@ -107,18 +107,29 @@ private fun stateText(tvName: String?, state: ConnectionState, platform: TvPlatf
 
     ConnectionState.Connected -> "● Connected to ${tvName.orEmpty()}"
 
-    is ConnectionState.Error -> "● " + errorText(state.reason, platform)
+    is ConnectionState.Error -> "● " + errorText(tvName, state.reason, platform)
 }
 
-private fun errorText(reason: ConnectionError, platform: TvPlatform?): String = when {
+/** Plain-text compatibility line (Brand/Legal: product names in text only, never logos). */
+private const val SUPPORTED_DEVICES = "Ritmotu works with Android TV, Google TV and Fire OS Fire TV devices."
+
+private fun errorText(tvName: String?, reason: ConnectionError, platform: TvPlatform?): String = when {
     platform == TvPlatform.FIRE_TV && reason == ConnectionError.ACCESS_DENIED ->
         "The TV didn't allow debugging. Retry, then choose Allow on the TV."
 
+    // F10: a refused :5555 is either ADB debugging off or a Fire TV on Vega OS, which has no ADB.
     platform == TvPlatform.FIRE_TV && reason == ConnectionError.NOT_SUPPORTED ->
-        "ADB debugging is off. Turn it on in the TV's Developer options, then retry."
+        "Can't control ${tvName ?: "this TV"}. Turn on ADB debugging in the TV's Developer options, " +
+            "then retry. Fire TV devices running Vega OS aren't supported."
+
+    reason == ConnectionError.NOT_SUPPORTED ->
+        "${tvName ?: "This TV"} isn't supported. $SUPPORTED_DEVICES"
 
     platform == TvPlatform.FIRE_TV && reason == ConnectionError.TIMEOUT ->
         "No answer from the TV. Check it's on, choose Allow if it asks, then retry."
+
+    reason == ConnectionError.TLS_FAILURE ->
+        "Couldn't set up a secure connection to ${tvName ?: "the TV"}. Retry, or pair again if it keeps failing."
 
     else -> "Can't reach the TV (${reason.name.lowercase().replace('_', ' ')})"
 }
