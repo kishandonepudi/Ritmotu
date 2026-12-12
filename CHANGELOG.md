@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to Ritmotu – TV Remote are recorded in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.2.0] - Unreleased
+
+### Added
+- Find TVs on your Wi-Fi automatically, or enter a TV's IP address by hand (F1, F2).
+- Pair with Android TV and Google TV devices using the code shown on the TV, then control them over an encrypted connection (F3).
+- Control Fire TV devices over network ADB, with a guided setup that walks you through turning on ADB debugging (F4).
+- Remote keys on the remote screen: D-pad, OK, Back, Home, Menu, volume, Mute, Power and media keys (F5).
+- Touchpad: swipe to move around the TV menus and tap to select (F6).
+- Type on your phone keyboard to send text to the TV (F7).
+- Saved TVs: switch between TVs you've already connected to (F8).
+- Ritmotu reconnects to the last TV you used when you open it.
+- If a connection drops, the app reconnects on its own and waits a bit longer between each try.
+- Forget a single TV, or use Clear all data to remove every saved TV with its keys and certificates (F11).
+- Quick-settings Power tile for the last TV you used (F9).
+- Home-screen widget with Power, volume, Mute and Home (F9).
+- A clear message when a device isn't supported, for example Fire TV devices on Vega OS (F10).
+
+### Fixed
+- The client key is now created before the TLS handshake asks for it, so Android TV pairing no longer fails at that step.
+- The widget and tile cap how many quick presses can wait in line, and they reuse the open connection.
+- Cancelled touchpad gestures are ignored, so they no longer send a stray key.
+- A device is shown as unsupported only when there is a clear sign that it is, not on a guess.
+
+### Known limits
+- Sending keys to Android TV and Google TV devices has not been tested on a real TV yet.
+- On Fire TV, accented letters and emoji may not type.
+- Fire TV connections are not encrypted. Use them only on a home network you trust.
