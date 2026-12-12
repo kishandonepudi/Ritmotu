@@ -247,11 +247,28 @@ class RemoteViewModelTest {
         assertTrue(c.sent.isEmpty())
     }
 
-    @Test fun `an unreachable TV is retried with growing delays`() {
+    @Test fun `a TV that never connected is not retried until the user retries`() {
         gateway.failWith = ConnectionError.UNREACHABLE
         store.saved = SavedTv("id", "Den", "10.0.0.5", TvPlatform.ANDROID_TV)
         val vm = vm()
         val c = gateway.connections.single()
+        advance(60_000)
+        assertEquals(1, c.connects)
+        assertFalse(vm.ui.value.reconnecting)
+        assertEquals(ConnectionState.Error(ConnectionError.UNREACHABLE), vm.ui.value.connection)
+        vm.reconnect()
+        advance(60_000)
+        assertEquals(1, gateway.connections.last().connects)
+        assertEquals(2, gateway.connections.size)
+    }
+
+    @Test fun `an unreachable TV is retried with growing delays after it had connected`() {
+        gateway.paired = true
+        store.saved = SavedTv("id", "Den", "10.0.0.5", TvPlatform.ANDROID_TV)
+        val vm = vm()
+        val c = gateway.connections.single()
+        gateway.failWith = ConnectionError.UNREACHABLE
+        c.state.value = ConnectionState.Error(ConnectionError.CONNECTION_LOST)
         advance(500)
         assertEquals(2, c.connects)
         advance(999)
@@ -280,10 +297,12 @@ class RemoteViewModelTest {
     }
 
     @Test fun `retries pause without a LAN or a visible screen and resume at once`() {
-        gateway.failWith = ConnectionError.UNREACHABLE
+        gateway.paired = true
         store.saved = SavedTv("id", "Den", "10.0.0.5", TvPlatform.ANDROID_TV)
         val vm = vm()
         val c = gateway.connections.single()
+        gateway.failWith = ConnectionError.UNREACHABLE
+        c.state.value = ConnectionState.Error(ConnectionError.CONNECTION_LOST)
         gateway.lan.value = false
         advance(60_000)
         assertEquals(1, c.connects)
