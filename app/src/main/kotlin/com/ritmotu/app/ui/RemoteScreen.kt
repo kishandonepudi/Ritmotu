@@ -81,7 +81,17 @@ fun RemoteScreen(
 }
 
 /** Status line text for a connection state. Never includes an address. */
-fun statusText(tvName: String?, state: ConnectionState, platform: TvPlatform? = null): String = when (state) {
+fun statusText(
+    tvName: String?,
+    state: ConnectionState,
+    platform: TvPlatform? = null,
+    reconnecting: Boolean = false
+): String = when {
+    reconnecting -> "● Reconnecting to ${tvName.orEmpty()}…"
+    else -> stateText(tvName, state, platform)
+}
+
+private fun stateText(tvName: String?, state: ConnectionState, platform: TvPlatform?): String = when (state) {
     ConnectionState.Disconnected -> "● Not connected"
 
     ConnectionState.Connecting ->

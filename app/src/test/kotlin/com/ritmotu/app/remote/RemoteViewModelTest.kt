@@ -25,12 +25,14 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RemoteViewModelTest {
-    private class FakeConnection(private val pinned: () -> Boolean) : TvConnection {
+    private class FakeConnection(private val outcome: () -> ConnectionState) : TvConnection {
+        var connects = 0
         val sent = mutableListOf<RemoteKey>()
         override val state = MutableStateFlow<ConnectionState>(ConnectionState.Disconnected)
 
         override suspend fun connect() {
-            state.value = if (pinned()) ConnectionState.Connected else ConnectionState.PairingRequired
+            connects++
+            state.value = outcome()
         }
 
         override suspend fun send(key: RemoteKey) {
@@ -46,12 +48,19 @@ class RemoteViewModelTest {
 
     private class FakeGateway : TvGateway {
         var paired = false
+        var failWith: ConnectionError? = null
+        val lan = MutableStateFlow(true)
         val connections = mutableListOf<FakeConnection>()
         var found = listOf(DiscoveredTv("Living room", "192.168.1.20", TvPlatform.ANDROID_TV))
 
         override fun scan(): Flow<List<DiscoveredTv>> = flowOf(found)
 
-        override fun connection(tv: SavedTv): TvConnection = FakeConnection { paired }.also { connections += it }
+        override fun lanAvailable(): Flow<Boolean> = lan
+
+        override fun connection(tv: SavedTv): TvConnection = FakeConnection { outcome() }.also { connections += it }
+
+        private fun outcome(): ConnectionState = failWith?.let { ConnectionState.Error(it) }
+            ?: if (paired) ConnectionState.Connected else ConnectionState.PairingRequired
 
         override suspend fun startPairing(host: String): ConnectionError? = null
 
@@ -74,18 +83,27 @@ class RemoteViewModelTest {
     private val gateway = FakeGateway()
     private val store = FakeStore()
 
-    @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+    private val main = UnconfinedTestDispatcher()
+
+    private fun vm() = RemoteViewModel(gateway, store, Backoff { 1.0 })
+
+    private fun advance(ms: Long) {
+        main.scheduler.advanceTimeBy(ms)
+        main.scheduler.runCurrent()
+    }
+
+    @Before fun setUp() = Dispatchers.setMain(main)
 
     @After fun tearDown() = Dispatchers.resetMain()
 
     @Test fun `starts disconnected with no saved TV`() {
-        val vm = RemoteViewModel(gateway, store)
+        val vm = vm()
         assertEquals(ConnectionState.Disconnected, vm.ui.value.connection)
         assertTrue(gateway.connections.isEmpty())
     }
 
     @Test fun `picker lists found TVs and choosing one asks for pairing`() {
-        val vm = RemoteViewModel(gateway, store)
+        val vm = vm()
         vm.openPicker()
         assertEquals(gateway.found, vm.ui.value.found)
         vm.choose(gateway.found.first())
@@ -96,7 +114,7 @@ class RemoteViewModelTest {
     }
 
     @Test fun `wrong code keeps the dialog, right code connects and keys are sent`() {
-        val vm = RemoteViewModel(gateway, store)
+        val vm = vm()
         vm.choose(gateway.found.first())
         vm.submitCode("000000")
         assertEquals(PairingUi(true, ConnectionError.PAIRING_REJECTED), vm.ui.value.pairing)
@@ -110,14 +128,14 @@ class RemoteViewModelTest {
     @Test fun `saved TV reconnects on launch`() {
         gateway.paired = true
         store.saved = SavedTv("id", "Bedroom", "10.0.0.5", TvPlatform.ANDROID_TV)
-        val vm = RemoteViewModel(gateway, store)
+        val vm = vm()
         assertEquals(ConnectionState.Connected, vm.ui.value.connection)
         assertEquals("Bedroom", vm.ui.value.tvName)
     }
 
     @Test fun `switching TVs quickly closes every earlier connection`() {
         gateway.paired = true
-        val vm = RemoteViewModel(gateway, store)
+        val vm = vm()
         vm.chooseManual("10.0.0.1", TvPlatform.ANDROID_TV)
         vm.chooseManual("10.0.0.2", TvPlatform.ANDROID_TV)
         vm.chooseManual("10.0.0.3", TvPlatform.ANDROID_TV)
@@ -131,7 +149,7 @@ class RemoteViewModelTest {
     }
 
     @Test fun `manual entry rejects a bad address`() {
-        val vm = RemoteViewModel(gateway, store)
+        val vm = vm()
         assertFalse(vm.chooseManual("not-an-ip", TvPlatform.FIRE_TV))
         assertFalse(vm.chooseManual("300.1.1.1", TvPlatform.FIRE_TV))
         assertTrue(vm.chooseManual(" 192.168.1.9 ", TvPlatform.FIRE_TV))
@@ -141,7 +159,7 @@ class RemoteViewModelTest {
 
     @Test fun `Fire TV shows setup steps first and connects only after Connect`() {
         gateway.paired = true
-        val vm = RemoteViewModel(gateway, store)
+        val vm = vm()
         vm.chooseManual("10.0.0.7", TvPlatform.FIRE_TV)
         assertEquals("10.0.0.7", vm.ui.value.fireSetup)
         assertTrue(gateway.connections.isEmpty())
@@ -154,7 +172,7 @@ class RemoteViewModelTest {
     }
 
     @Test fun `cancelling Fire TV setup connects nothing`() {
-        val vm = RemoteViewModel(gateway, store)
+        val vm = vm()
         vm.chooseManual("10.0.0.7", TvPlatform.FIRE_TV)
         vm.cancelFireSetup()
         vm.confirmFireSetup()
@@ -170,5 +188,79 @@ class RemoteViewModelTest {
         assertTrue(statusText("Den", denied, TvPlatform.FIRE_TV).contains("choose Allow"))
         assertTrue(statusText("Den", off, TvPlatform.FIRE_TV).contains("Developer options"))
         assertEquals("● Connecting to Den…", statusText("Den", ConnectionState.Connecting, TvPlatform.ANDROID_TV))
+    }
+
+    @Test fun `a dropped session reconnects after the backoff and drops keys meanwhile`() {
+        gateway.paired = true
+        store.saved = SavedTv("id", "Den", "10.0.0.5", TvPlatform.ANDROID_TV)
+        val vm = vm()
+        val c = gateway.connections.single()
+        c.state.value = ConnectionState.Error(ConnectionError.CONNECTION_LOST)
+        assertTrue(vm.ui.value.reconnecting)
+        vm.press(RemoteKey.OK)
+        advance(499)
+        assertEquals(1, c.connects)
+        advance(1)
+        assertEquals(2, c.connects)
+        assertFalse(vm.ui.value.reconnecting)
+        assertEquals(ConnectionState.Connected, vm.ui.value.connection)
+        assertTrue(c.sent.isEmpty())
+    }
+
+    @Test fun `an unreachable TV is retried with growing delays`() {
+        gateway.failWith = ConnectionError.UNREACHABLE
+        store.saved = SavedTv("id", "Den", "10.0.0.5", TvPlatform.ANDROID_TV)
+        val vm = vm()
+        val c = gateway.connections.single()
+        advance(500)
+        assertEquals(2, c.connects)
+        advance(999)
+        assertEquals(2, c.connects)
+        advance(1)
+        assertEquals(3, c.connects)
+        advance(2_000)
+        assertEquals(4, c.connects)
+        assertTrue(vm.ui.value.reconnecting)
+    }
+
+    @Test fun `refusals and pin mismatches are never retried`() {
+        for (error in listOf(ConnectionError.ACCESS_DENIED, ConnectionError.TLS_FAILURE)) {
+            gateway.failWith = error
+            gateway.connections.clear()
+            store.saved = SavedTv("id", "Den", "10.0.0.5", TvPlatform.ANDROID_TV)
+            val vm = vm()
+            advance(60_000)
+            assertEquals(1, gateway.connections.single().connects)
+            assertFalse(vm.ui.value.reconnecting)
+        }
+    }
+
+    @Test fun `retries pause without a LAN or a visible screen and resume at once`() {
+        gateway.failWith = ConnectionError.UNREACHABLE
+        store.saved = SavedTv("id", "Den", "10.0.0.5", TvPlatform.ANDROID_TV)
+        val vm = vm()
+        val c = gateway.connections.single()
+        gateway.lan.value = false
+        advance(60_000)
+        assertEquals(1, c.connects)
+        gateway.lan.value = true
+        assertEquals(2, c.connects)
+        vm.setForeground(false)
+        advance(60_000)
+        assertEquals(2, c.connects)
+        vm.setForeground(true)
+        assertEquals(3, c.connects)
+    }
+
+    @Test fun `backoff doubles to a 30 s cap, applies jitter and resets`() {
+        val plain = Backoff { 1.0 }
+        val delays = List(8) { plain.next() }
+        assertEquals(listOf(500L, 1_000, 2_000, 4_000, 8_000, 16_000, 30_000, 30_000), delays)
+        plain.reset()
+        assertEquals(500L, plain.next())
+        assertEquals(400L, Backoff { 0.8 }.next())
+        assertEquals(600L, Backoff { 1.2 }.next())
+        val high = Backoff { 1.2 }
+        assertEquals(30_000L, List(8) { high.next() }.last())
     }
 }

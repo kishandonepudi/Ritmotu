@@ -17,11 +17,16 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Pairing dialog state: [awaitingCode] once the TV shows its code; [error] from the last step. */
 data class PairingUi(val awaitingCode: Boolean, val error: ConnectionError? = null)
@@ -35,14 +40,19 @@ data class RemoteUiState(
     val pairing: PairingUi? = null,
     val platform: TvPlatform? = null,
     /** Name of the Fire TV whose setup steps (F4) are on screen, waiting for the user to continue. */
-    val fireSetup: String? = null
+    val fireSetup: String? = null,
+    /** A dropped session is being retried with backoff (ADR-0004). */
+    val reconnecting: Boolean = false
 )
 
 /** Drives the remote screen: pick a TV (F1/F2), pair (F3), send keys (F5), reconnect the last TV (F8). */
 @Suppress("TooManyFunctions") // One public handler per UI event of the remote screen.
 @HiltViewModel
-class RemoteViewModel @Inject constructor(private val gateway: TvGateway, private val store: SavedTvStore) :
-    ViewModel() {
+class RemoteViewModel @Inject constructor(
+    private val gateway: TvGateway,
+    private val store: SavedTvStore,
+    private val backoff: Backoff
+) : ViewModel() {
     private val mutableUi = MutableStateFlow(RemoteUiState())
     val ui: StateFlow<RemoteUiState> = mutableUi.asStateFlow()
 
@@ -52,11 +62,24 @@ class RemoteViewModel @Inject constructor(private val gateway: TvGateway, privat
     private var sessionJob: Job? = null
     private var scanJob: Job? = null
 
+    private val foreground = MutableStateFlow(true)
+
+    /** Reconnects run only with a LAN and a visible screen (ADR-0004). */
+    private val canRetry: StateFlow<Boolean> =
+        combine(gateway.lanAvailable(), foreground) { lan, visible -> lan && visible }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
     // One consumer, so key presses reach the TV in the order they were pressed.
     private val keys = Channel<RemoteKey>(KEY_BUFFER, BufferOverflow.DROP_OLDEST)
 
     init {
-        viewModelScope.launch { for (key in keys) connection?.send(key) }
+        viewModelScope.launch {
+            for (key in keys) {
+                // Keys pressed while not connected are dropped, not queued (ADR-0004).
+                val c = connection
+                if (c?.state?.value == ConnectionState.Connected) c.send(key)
+            }
+        }
         store.last()?.let(::open)
     }
 
@@ -105,6 +128,11 @@ class RemoteViewModel @Inject constructor(private val gateway: TvGateway, privat
 
     fun reconnect() {
         current?.let(::open)
+    }
+
+    /** The screen became visible or hidden. Hidden pauses reconnects; visible again retries at once. */
+    fun setForeground(visible: Boolean) {
+        foreground.value = visible
     }
 
     fun submitCode(code: String) {
@@ -171,18 +199,45 @@ class RemoteViewModel @Inject constructor(private val gateway: TvGateway, privat
         current = tv
         val c = gateway.connection(tv)
         connection = c
+        backoff.reset()
         mutableUi.update {
-            it.copy(tvName = tv.name, platform = tv.platform, pairing = null, connection = ConnectionState.Connecting)
+            it.copy(
+                tvName = tv.name,
+                platform = tv.platform,
+                pairing = null,
+                reconnecting = false,
+                connection = ConnectionState.Connecting
+            )
         }
         sessionJob = viewModelScope.launch {
             launch {
                 c.state.collect { s ->
-                    mutableUi.update { it.copy(connection = s) }
+                    if (s == ConnectionState.Connected) backoff.reset()
+                    // Still reconnecting while a retry is pending or running; any other outcome ends it.
+                    val retrying = s == ConnectionState.Connecting || (s is ConnectionState.Error && s.reason in RETRY)
+                    mutableUi.update { it.copy(connection = s, reconnecting = it.reconnecting && retrying) }
                     if (s == ConnectionState.PairingRequired && mutableUi.value.pairing == null) startPairing(tv)
                 }
             }
             c.connect()
+            while (true) {
+                // Waits for a drop worth retrying. Errors outside RETRY (pairing, access, TLS pin) never retry.
+                c.state.first { it is ConnectionState.Error && it.reason in RETRY }
+                mutableUi.update { it.copy(reconnecting = true) }
+                waitToRetry(backoff.next())
+                c.connect()
+            }
         }
+    }
+
+    /** Waits [delayMs]; while paused (no LAN or hidden) waits for the pause to end, then goes at once. */
+    private suspend fun waitToRetry(delayMs: Long) {
+        if (!canRetry.value) {
+            canRetry.first { it }
+            return
+        }
+        val pausedMidway = withTimeoutOrNull(delayMs) { canRetry.first { !it } } != null
+        if (pausedMidway) canRetry.first { it }
     }
 
     private fun startPairing(tv: SavedTv) {
@@ -200,5 +255,8 @@ class RemoteViewModel @Inject constructor(private val gateway: TvGateway, privat
 
         /** Keys queued while a send is in flight; older ones are dropped first (ADR-0004: stale keys are worse). */
         const val KEY_BUFFER = 8
+
+        /** Transient failures. A pin mismatch (TLS) or a refusal on the TV needs the user, not a retry. */
+        val RETRY = setOf(ConnectionError.CONNECTION_LOST, ConnectionError.TIMEOUT, ConnectionError.UNREACHABLE)
     }
 }

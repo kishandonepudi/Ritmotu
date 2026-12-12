@@ -25,6 +25,9 @@ interface SavedTvStore {
 interface TvGateway {
     fun scan(): Flow<List<DiscoveredTv>>
 
+    /** True while a local network (Wi-Fi or Ethernet) is up. Reconnects pause while it is false (ADR-0004). */
+    fun lanAvailable(): Flow<Boolean>
+
     fun connection(tv: SavedTv): TvConnection
 
     /** Asks the TV to show a pairing code. Returns `null` on success. */

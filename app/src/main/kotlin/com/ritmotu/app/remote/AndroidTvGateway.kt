@@ -1,6 +1,10 @@
 package com.ritmotu.app.remote
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.os.Build
 import androidx.core.content.edit
 import com.ritmotu.core.data.connection.ConnectionError
@@ -19,7 +23,10 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 /** The real [TvGateway]: NSD discovery, ATV v2 for Android TV / Google TV, ADB for Fire TV. */
 @Singleton
@@ -35,6 +42,37 @@ class AndroidTvGateway @Inject constructor(@ApplicationContext private val conte
     }
 
     override fun scan(): Flow<List<DiscoveredTv>> = discovery.scan()
+
+    override fun lanAvailable(): Flow<Boolean> = callbackFlow {
+        val manager = context.getSystemService(ConnectivityManager::class.java)
+        val up = mutableSetOf<Network>()
+        val callback =
+            object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) {
+                    synchronized(up) { up += network }
+                    trySend(true)
+                }
+
+                override fun onLost(network: Network) {
+                    val any = synchronized(up) {
+                        up -= network
+                        up.isNotEmpty()
+                    }
+                    trySend(any)
+                }
+            }
+        val request =
+            NetworkRequest.Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                .addTransportType(NetworkCapabilities.TRANSPORT_ETHERNET)
+                // A home LAN with no internet still reaches the TV.
+                .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .build()
+        // No callback before the first network appears, so start from "no LAN".
+        trySend(false)
+        manager.registerNetworkCallback(request, callback)
+        awaitClose { manager.unregisterNetworkCallback(callback) }
+    }.distinctUntilChanged()
 
     override fun connection(tv: SavedTv): TvConnection = when (tv.platform) {
         TvPlatform.ANDROID_TV -> AtvTvConnection(tv.id, tv.host, identity, pins, info)

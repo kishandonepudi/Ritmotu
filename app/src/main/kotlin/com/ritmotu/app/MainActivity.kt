@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
             RitmotuTheme {
                 val ui by viewModel.ui.collectAsState()
                 RemoteScreen(
-                    status = statusText(ui.tvName, ui.connection, ui.platform),
+                    status = statusText(ui.tvName, ui.connection, ui.platform, ui.reconnecting),
                     showRetry = ui.connection is ConnectionState.Error,
                     onFind = viewModel::openPicker,
                     onRetry = viewModel::reconnect,
@@ -50,5 +50,16 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    // Reconnects pause while the screen is hidden and retry at once when it is back (ADR-0004).
+    override fun onStart() {
+        super.onStart()
+        viewModel.setForeground(true)
+    }
+
+    override fun onStop() {
+        viewModel.setForeground(false)
+        super.onStop()
     }
 }
