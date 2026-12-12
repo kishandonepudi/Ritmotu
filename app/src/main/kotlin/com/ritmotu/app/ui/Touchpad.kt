@@ -12,11 +12,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -104,10 +100,9 @@ fun Touchpad(press: (RemoteKey) -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** D-pad or touchpad, with a toggle; both send the same keys. */
+/** D-pad or touchpad, with a toggle; both send the same keys. The caller owns and persists [touchpad]. */
 @Composable
-internal fun NavPad(press: (RemoteKey) -> Unit) {
-    var touchpad by rememberSaveable { mutableStateOf(false) }
+internal fun NavPad(press: (RemoteKey) -> Unit, touchpad: Boolean, onTouchpadChange: (Boolean) -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         if (touchpad) {
             Touchpad(press, Modifier.size(DPadSize).testTag(TOUCHPAD_TAG))
@@ -115,7 +110,7 @@ internal fun NavPad(press: (RemoteKey) -> Unit) {
             DPad(press)
         }
         TextButton(
-            onClick = { touchpad = !touchpad },
+            onClick = { onTouchpadChange(!touchpad) },
             modifier = Modifier.semantics { stateDescription = if (touchpad) "Touchpad on" else "D-pad on" }
         ) {
             Text(if (touchpad) "Use D-pad" else "Use touchpad")
