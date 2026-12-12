@@ -33,7 +33,7 @@ import com.ritmotu.core.data.connection.ConnectionState
 import com.ritmotu.core.data.connection.RemoteKey
 import com.ritmotu.core.data.connection.TvPlatform
 
-private val DPadSize = 264.dp
+internal val DPadSize = 264.dp
 private val OkSize = 104.dp
 private val ArrowSize = 72.dp
 private val KeyWidth = 96.dp
@@ -71,7 +71,7 @@ fun RemoteScreen(
                 PadButton("Keyboard", onKeyboard)
                 KeyButton("Mute", RemoteKey.MUTE, press)
             }
-            DPad(press)
+            NavPad(press)
             KeyRow(listOf("Back" to RemoteKey.BACK, "Home" to RemoteKey.HOME, "Menu" to RemoteKey.MENU), press)
             KeyRow(listOf("Vol −" to RemoteKey.VOL_DOWN, "Vol +" to RemoteKey.VOL_UP), press)
             KeyRow(
@@ -144,7 +144,7 @@ private fun Header(status: String, showRetry: Boolean, onFind: () -> Unit, onRet
 }
 
 @Composable
-private fun DPad(press: (RemoteKey) -> Unit) {
+internal fun DPad(press: (RemoteKey) -> Unit) {
     Surface(
         Modifier.size(DPadSize),
         shape = CircleShape,
