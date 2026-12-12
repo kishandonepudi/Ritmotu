@@ -17,14 +17,15 @@ class ClientIdentityAliasGuardTest {
             .onEnter { it.name !in SKIPPED_DIRS }
             .filter { it.isFile && it.extension in SOURCE_EXTENSIONS && "/src/main/" in it.invariantSeparatorsPath }
             .toList()
-        assertTrue("scan found ClientIdentity.kt", sources.any { it.name == "ClientIdentity.kt" })
+        assertTrue("scan found ClientIdentity.kt", sources.any { it.invariantSeparatorsPath.endsWith(OWNER) })
 
-        val offenders = sources.filter { it.name != "ClientIdentity.kt" && ALIAS in it.readText() }
+        val offenders = sources.filter { !it.invariantSeparatorsPath.endsWith(OWNER) && ALIAS in it.readText() }
         assertEquals(emptyList<String>(), offenders.map { it.relativeTo(root).invariantSeparatorsPath })
     }
 
     private companion object {
         const val ALIAS = "ritmotu_atv_client"
+        const val OWNER = "core-protocol-atv/src/main/kotlin/com/ritmotu/core/protocol/atv/ClientIdentity.kt"
         val SOURCE_EXTENSIONS = setOf("kt", "java", "xml")
         val SKIPPED_DIRS = setOf(".git", ".gradle", ".claude", ".idea", "build", "node_modules")
     }

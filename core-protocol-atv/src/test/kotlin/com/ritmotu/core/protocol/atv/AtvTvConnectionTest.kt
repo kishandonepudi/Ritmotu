@@ -222,14 +222,17 @@ class AtvTvConnectionTest {
         val tvKeys: KeyStore by lazy {
             val file = File.createTempFile("fake-tv", ".p12").apply { delete() }
             val keytool = File(System.getProperty("java.home"), "bin/keytool").path
-            val p = ProcessBuilder(
-                keytool, "-genkeypair", "-keyalg", "EC", "-alias", "tv", "-dname", "CN=fake-tv", "-validity", "1",
-                "-storetype", "PKCS12", "-keystore", file.path, "-storepass", PASS, "-keypass", PASS
-            ).redirectErrorStream(true).start()
-            p.inputStream.readBytes()
-            check(p.waitFor() == 0) { "keytool failed" }
-            KeyStore.getInstance("PKCS12").apply { file.inputStream().use { load(it, PASS.toCharArray()) } }
-                .also { file.delete() }
+            try {
+                val p = ProcessBuilder(
+                    keytool, "-genkeypair", "-keyalg", "EC", "-alias", "tv", "-dname", "CN=fake-tv", "-validity", "1",
+                    "-storetype", "PKCS12", "-keystore", file.path, "-storepass", PASS, "-keypass", PASS
+                ).redirectErrorStream(true).start()
+                p.inputStream.readBytes()
+                check(p.waitFor() == 0) { "keytool failed" }
+                KeyStore.getInstance("PKCS12").apply { file.inputStream().use { load(it, PASS.toCharArray()) } }
+            } finally {
+                file.delete()
+            }
         }
         val keyManagers: Array<KeyManager> by lazy {
             KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm())
