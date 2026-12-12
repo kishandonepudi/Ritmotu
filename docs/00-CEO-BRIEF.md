@@ -99,3 +99,4 @@ Pairing success rate (from the QA lab), crash-free rate, ANR rate, p95 latency, 
 | D-030 | RIT-012 ~630 lines approved for the spike; RSA-PSS and SharedPreferences pin store (backup-excluded) accepted; ksp.incremental=false after repeated snapshot corruption | 2026-12-06 |
 | D-031 | CLAUDE.md and .claude/ are local-only (gitignored, purged from unpushed history) | 2026-12-06 |
 | D-032 | RIT-014: 435 lines approved for the spike; rejecting control chars (stricter than ADR-0002) accepted; launch via monkey only for now; an unaccepted ADB prompt must surface as an authorization-needed error, not a timeout | 2026-12-06 |
+| D-033 | Phase 2 fixes approved by the human owner: 7c331ef (617 lines) and 81d027d (698 lines) size exceptions; G3 for INTERNET, ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE, CHANGE_WIFI_MULTICAST_STATE (spec list); G6 for merging feat/phase2-remote into main (2a22cbd); client key fix 958e67c (DECRYPT + no padding, single purpose) | 2026-12-12 |
