@@ -98,7 +98,8 @@ fun RemoteScreen(
                 Modifier
                     .verticalScroll(rememberScrollState())
                     .heightIn(min = maxHeight)
-                    .padding(horizontal = 24.dp, vertical = 20.dp),
+                    // The bottom pad clears the version stamp drawn in the corner.
+                    .padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
@@ -302,7 +303,12 @@ private fun PadButton(
             },
         shape = RoundedCornerShape(KeyCorner),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        color = container
+        color = container,
+        contentColor = if (container == MaterialTheme.colorScheme.primaryContainer) {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        }
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
