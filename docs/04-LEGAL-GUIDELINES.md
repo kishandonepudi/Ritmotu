@@ -8,7 +8,8 @@ Owner: Legal & Compliance · This is operating guidance, **not legal advice**. I
   > "Ritmotu is an independent app and is not affiliated with, endorsed by, or sponsored by Google LLC or Amazon.com, Inc. Android TV and Google TV are trademarks of Google LLC. Fire TV is a trademark of Amazon.com, Inc. or its affiliates."
 - Ritmotu is a sub-brand of Freetia and uses the Freetia tile (Brand guide §2). The About screen and the store listing also show the publisher line "by Freetia" (Brand guide §1, §10). The disclaimer text above is unchanged.
 - The Freetia tile is cleared once for the family (Freetia kit §2.3, `FreetiaTV/standards/TRADEMARK_LOG.md`); the "Ritmotu" word search above stays Ritmotu's own.
-- QUESTION to legal-compliance: (a) should the disclaimer read "Ritmotu by Freetia is an independent app…"? (b) does the shared Freetia mark search (classes 9, 38, 41) need class 42 added for Ritmotu?
+- Disclaimer subject stays "Ritmotu" (legal-compliance, 2026-12-12). The publisher line already names Freetia; the disclaimer only needs to name the app, and changing accepted legal text needs the human Legal owner (gate G5).
+- ⚖️ QUESTION to counsel: does the shared Freetia tile filing (classes 9, 38, 41) need class 42 added for its use as Ritmotu's icon? Tracked in `docs/legal/trademark-clearance-request.md` §2.
 
 ## 2. Interoperability and IP
 - Clean-room only: no decompiled or proprietary code, and no copied resources from official apps. Write our protocol code from public open-source references and our own testing.
