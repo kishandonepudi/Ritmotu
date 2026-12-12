@@ -26,7 +26,7 @@ class AdbTvConnectionTest {
     @After fun tearDown() = server.close()
 
     private fun connection(factory: (String, Int, AdbKeyPair) -> Dadb = AdbTvConnection::createDadb) =
-        AdbTvConnection("127.0.0.1", AdbKeyStore(tmp.root), server.localPort, Dispatchers.IO, factory)
+        AdbTvConnection("127.0.0.1", AdbKeyStore(tmp.root, ::FakeAead), server.localPort, Dispatchers.IO, factory)
 
     private fun fakePeer(reply: (Socket) -> Unit) = thread {
         runCatching { server.accept().use(reply) }

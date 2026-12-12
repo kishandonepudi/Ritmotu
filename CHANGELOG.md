@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ritmotu reconnects to the last TV you used when you open it.
 - If a connection drops, the app reconnects on its own and waits a bit longer between each try.
 - Forget a single TV, or use Clear all data to remove every saved TV with its keys and certificates (F11).
+- The Fire TV (ADB) key is now stored encrypted with a key held in Android Keystore; keys from earlier builds are encrypted on first use, so you do not need to allow the phone again on the TV.
 - Quick-settings Power tile for the last TV you used (F9).
 - Home-screen widget with Power, volume, Mute and Home (F9).
 - A clear message when a device isn't supported, for example Fire TV devices on Vega OS (F10).

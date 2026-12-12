@@ -15,7 +15,7 @@ Any new SDK, server or network endpoint (for example a crash reporter, which nee
 5. Commands, touchpad moves and typed text go only from the phone to the user's own TV on the local network; typed text is held in memory only (not saved, not logged). During Android TV pairing the app sends the phone model, manufacturer and app version to the TV. Fire TV (ADB) traffic on the LAN is unencrypted; disclosed in policy §2 and on the Fire TV setup screen (CEO D-010).
 6. In-app "Forget" (per saved TV) and "Clear all data" exist in the Find TV dialog (F11, CEO D-013). Clear all data calls `ActivityManager.clearApplicationUserData()`.
 7. Quick Settings tile and home-screen widget only reuse the in-app session to send keys; they store no data. The tile asks for unlock on a locked phone (`unlockAndRun`).
-8. Known gap: the ADB private key is plain PKCS#8 in app-private storage, not yet Tink-wrapped (TODO RIT-014b, D-016). Not a Data-safety "collection" item, but the policy must not say it is encrypted until RIT-014b ships. Owner: Security.
+8. Closed (RIT-014b): the ADB private key is sealed with Tink AES-256-GCM under an Android Keystore master key in `files/adb` (D-016); plain keys from earlier builds are sealed and deleted on first use. Policy §2 and §10 now say the key is stored encrypted. Not a Data-safety "collection" item. Owner: Security.
 
 ## Variant A – answers
 | Form question | Answer | Note |

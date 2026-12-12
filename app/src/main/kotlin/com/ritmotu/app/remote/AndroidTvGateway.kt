@@ -33,7 +33,7 @@ class AndroidTvGateway @Inject constructor(@ApplicationContext private val conte
     private val discovery by lazy { TvDiscovery.create(context) }
     private val identity by lazy { ClientIdentity() }
     private val pins by lazy { TinkServerPinStore(context) }
-    private val adbKeys by lazy { AdbKeyStore(context.filesDir) }
+    private val adbKeys by lazy { AdbKeyStore.create(context) }
     private val pairing by lazy { AtvPairing(identity, pins) }
     private val info by lazy {
         val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
