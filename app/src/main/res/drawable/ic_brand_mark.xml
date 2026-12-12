@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-app logo tile (gradient squircle + glyph). Use this, never a re-drawn copy. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M28,0 H80 A28,28 0 0 1 108,28 V80 A28,28 0 0 1 80,108 H28 A28,28 0 0 1 0,80 V28 A28,28 0 0 1 28,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0" android:startY="0"
+                android:endX="108" android:endY="108"
+                android:startColor="@color/brand_blue"
+                android:endColor="@color/brand_violet" />
+        </aapt:attr>
+    </path>
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="1.35" android:scaleY="1.35">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M40,31 A5,5 0 0 1 45,36 V72 A5,5 0 0 1 35,72 V36 A5,5 0 0 1 40,31 Z M54,31 H57 A5,5 0 0 1 57,41 H54 A5,5 0 0 1 54,31 Z M68,31 A4,5 0 0 1 68,41 A4,5 0 0 1 68,31 Z M54,47 H55 A5,5 0 0 1 55,57 H54 A5,5 0 0 1 54,47 Z M68,47 A5,5 0 0 1 68,57 A5,5 0 0 1 68,47 Z" />
+    </group>
+</vector>
