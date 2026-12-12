@@ -1,5 +1,6 @@
 package com.ritmotu.core.protocol.atv
 
+import com.google.protobuf.InvalidProtocolBufferException
 import com.ritmotu.core.data.connection.ConnectionError
 import com.ritmotu.core.data.connection.ConnectionState
 import com.ritmotu.core.data.connection.RemoteKey
@@ -105,10 +106,11 @@ class AtvTvConnection internal constructor(
         } catch (expected: SSLException) {
             attached?.let { release(it, lost = false) }
             // Once open() returned, the pin was verified: a TLS failure now (TLS 1.3) means the TV rejected us.
+            // Before that, a pin mismatch is already RePairRequired, so this peer does not speak our TLS (F10).
             if (attached != null) {
                 ConnectionState.PairingRequired
             } else {
-                ConnectionState.Error(ConnectionError.TLS_FAILURE)
+                ConnectionState.Error(ConnectionError.NOT_SUPPORTED)
             }
         } catch (e: IOException) {
             attached?.let { release(it, lost = false) }
@@ -228,7 +230,7 @@ class AtvTvConnection internal constructor(
 private fun errorFor(e: IOException): ConnectionError = when (e) {
     is SocketTimeoutException -> ConnectionError.TIMEOUT
     is SSLException -> ConnectionError.TLS_FAILURE
-    is FrameException, is TvReportedError -> ConnectionError.NOT_SUPPORTED
+    is FrameException, is InvalidProtocolBufferException, is TvReportedError -> ConnectionError.NOT_SUPPORTED
     else -> ConnectionError.UNREACHABLE
 }
 

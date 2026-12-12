@@ -10,8 +10,11 @@ import dadb.AdbKeyPair
 import dadb.AdbShellStream
 import dadb.AdbTimeoutException
 import dadb.Dadb
+import java.io.EOFException
 import java.io.IOException
 import java.net.ConnectException
+import java.net.NoRouteToHostException
+import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineDispatcher
@@ -30,7 +33,8 @@ import kotlinx.coroutines.withContext
  * Fire TV session over ADB/TCP :5555 (ADR-0002). Keeps one long-lived `shell:` stream and writes only
  * [AdbCommand]s from [AdbCommandBuilder] to it. Never logs the host, the key or typed text.
  *
- * A refused port (ADB debugging off, or not an ADB device) ends in [ConnectionError.NOT_SUPPORTED] (F10).
+ * A refused port (ADB debugging off, or Vega OS with no ADB) or a peer that answers but does not speak ADB
+ * ends in [ConnectionError.NOT_SUPPORTED] (F10, ADR-0002), which the caller does not retry.
  */
 class AdbTvConnection internal constructor(
     private val host: String,
@@ -67,6 +71,13 @@ class AdbTvConnection internal constructor(
                 } catch (e: IOException) {
                     closeQuietly()
                     ConnectionState.Error(e.toConnectionError())
+                } catch (expected: IllegalStateException) {
+                    // A malformed reply that the ADB client rejects without an IOException.
+                    closeQuietly()
+                    ConnectionState.Error(ConnectionError.NOT_SUPPORTED)
+                } catch (expected: IllegalArgumentException) {
+                    closeQuietly()
+                    ConnectionState.Error(ConnectionError.NOT_SUPPORTED)
                 }
         }
     }
@@ -136,14 +147,23 @@ class AdbTvConnection internal constructor(
         is AdbAuthException -> ConnectionError.ACCESS_DENIED
 
         is AdbConnectException ->
-            when (cause) {
-                is ConnectException -> ConnectionError.NOT_SUPPORTED
+            when (rootCause()) {
+                is NoRouteToHostException -> ConnectionError.UNREACHABLE
+
                 is SocketTimeoutException -> ConnectionError.TIMEOUT
+
+                // Refused (no ADB on :5555), or the peer answered with something that is not ADB.
+                is ConnectException, is EOFException, is SocketException -> ConnectionError.NOT_SUPPORTED
+
                 else -> ConnectionError.UNREACHABLE
             }
 
         else -> ConnectionError.UNKNOWN
     }
+
+    /** The first cause that is not an ADB wrapper; coroutine stack-trace recovery can add wrapper copies. */
+    private fun Throwable.rootCause(): Throwable? =
+        generateSequence(cause) { it.cause }.firstOrNull { it !is AdbConnectException }
 
     internal companion object {
         const val DEFAULT_PORT = 5555

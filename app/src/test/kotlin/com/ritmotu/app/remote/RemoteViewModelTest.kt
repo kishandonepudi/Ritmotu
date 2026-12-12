@@ -218,6 +218,16 @@ class RemoteViewModelTest {
         assertEquals("● Connecting to Den…", statusText("Den", ConnectionState.Connecting, TvPlatform.ANDROID_TV))
     }
 
+    @Test fun `unsupported TV status names it and the supported devices in plain text`() {
+        val unsupported = ConnectionState.Error(ConnectionError.NOT_SUPPORTED)
+        assertEquals(
+            "● Den isn't supported. Ritmotu works with Android TV, Google TV and Fire OS Fire TV devices.",
+            statusText("Den", unsupported, TvPlatform.ANDROID_TV)
+        )
+        assertTrue(statusText(null, unsupported).startsWith("● This TV isn't supported."))
+        assertTrue(statusText("Den", unsupported, TvPlatform.FIRE_TV).contains("Vega OS aren't supported"))
+    }
+
     @Test fun `a dropped session reconnects after the backoff and drops keys meanwhile`() {
         gateway.paired = true
         store.saved = SavedTv("id", "Den", "10.0.0.5", TvPlatform.ANDROID_TV)
@@ -251,8 +261,12 @@ class RemoteViewModelTest {
         assertTrue(vm.ui.value.reconnecting)
     }
 
-    @Test fun `refusals and pin mismatches are never retried`() {
-        for (error in listOf(ConnectionError.ACCESS_DENIED, ConnectionError.TLS_FAILURE)) {
+    @Test fun `refusals, pin mismatches and unsupported TVs are never retried`() {
+        for (error in listOf(
+            ConnectionError.ACCESS_DENIED,
+            ConnectionError.TLS_FAILURE,
+            ConnectionError.NOT_SUPPORTED
+        )) {
             gateway.failWith = error
             gateway.connections.clear()
             store.saved = SavedTv("id", "Den", "10.0.0.5", TvPlatform.ANDROID_TV)
