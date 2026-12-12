@@ -11,6 +11,8 @@ Google TV and Android TV devices expose the "Android TV Remote Service" v2 on th
 
 ### Client certificate (D-016)
 - One **RSA-2048** key pair per install, generated in **AndroidKeyStore** (non-exportable, `PURPOSE_SIGN`, SHA-256 digest, PKCS#1 padding). The Keystore self-signed X.509 cert has CN=`ritmotu`, serial random, and 10-year validity.
+- **Amendment (2026-12-12, security-engineer approved with conditions, all done):** the key also gets `PURPOSE_DECRYPT` with `ENCRYPTION_PADDING_NONE`, and the alias moves to `ritmotu_atv_client_v2`. Conscrypt does the RSA-PSS CertificateVerify (TLS 1.3, and TLS 1.2 when the TV prefers PSS) as a raw RSA private operation, which a sign-only Keystore key refuses, so no handshake could complete (found on the emulator TV). The key stays non-exportable; raw RSA gives no capability beyond the existing `DIGEST_NONE` + PKCS#1 signing.
+  The key is single-purpose (TLS client auth only) and must never encrypt or decrypt app data. The v1 key is deleted on first use of v2, and `ClientIdentityKeyTest` (instrumented) checks purposes, paddings and non-exportability.
 - It is exposed to JSSE through a custom `X509KeyManager` that reads the alias from AndroidKeyStore. Fallback (only if the device Keystore cannot serve TLS client auth): a PKCS#8 key and cert encrypted with **Tink AEAD** (AES-256-GCM) under a Keystore-held master key, stored in app-private files. It is never written in plaintext and never backed up (`allowBackup` excludes it).
 - Regenerating the cert invalidates all pairings, so every TV must be re-paired.
 
