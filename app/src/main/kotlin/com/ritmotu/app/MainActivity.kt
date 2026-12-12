@@ -14,6 +14,7 @@ import com.ritmotu.app.ui.FireTvSetupDialog
 import com.ritmotu.app.ui.KeyboardDialog
 import com.ritmotu.app.ui.PairingDialog
 import com.ritmotu.app.ui.RemoteScreen
+import com.ritmotu.app.ui.TvPickerActions
 import com.ritmotu.app.ui.TvPickerDialog
 import com.ritmotu.app.ui.statusText
 import com.ritmotu.core.data.connection.ConnectionState
@@ -24,6 +25,16 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val viewModel: RemoteViewModel by viewModels()
+    private val pickerActions by lazy {
+        TvPickerActions(
+            onChoose = viewModel::choose,
+            onSaved = viewModel::chooseSaved,
+            onForget = viewModel::forget,
+            onManual = viewModel::chooseManual,
+            onClearAll = viewModel::clearAllData,
+            onDismiss = viewModel::closePicker
+        )
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,9 +63,8 @@ class MainActivity : ComponentActivity() {
                     TvPickerDialog(
                         scanning = ui.scanning,
                         found = ui.found,
-                        onChoose = viewModel::choose,
-                        onManual = viewModel::chooseManual,
-                        onDismiss = viewModel::closePicker
+                        saved = ui.saved,
+                        actions = pickerActions
                     )
                 }
                 ui.fireSetup?.let {

@@ -1,12 +1,12 @@
 package com.ritmotu.app.remote
 
+import android.app.ActivityManager
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.os.Build
-import androidx.core.content.edit
 import com.ritmotu.core.data.connection.ConnectionError
 import com.ritmotu.core.data.connection.TvConnection
 import com.ritmotu.core.data.connection.TvPlatform
@@ -20,7 +20,6 @@ import com.ritmotu.core.protocol.atv.AtvTvConnection
 import com.ritmotu.core.protocol.atv.ClientIdentity
 import com.ritmotu.core.protocol.atv.TinkServerPinStore
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.channels.awaitClose
@@ -85,40 +84,12 @@ class AndroidTvGateway @Inject constructor(@ApplicationContext private val conte
         pairing.submitCode(deviceId, code)
 
     override fun cancelPairing() = pairing.close()
-}
 
-/** [SavedTvStore] in private prefs (excluded from backup by `data_extraction_rules.xml`). */
-@Singleton
-class PrefsSavedTvStore @Inject constructor(@ApplicationContext context: Context) : SavedTvStore {
-    private val prefs = context.getSharedPreferences("ritmotu_saved_tv", Context.MODE_PRIVATE)
-
-    override fun last(): SavedTv? {
-        val id = prefs.getString(KEY_ID, null)
-        val host = prefs.getString(KEY_HOST, null)
-        val platform = runCatching { TvPlatform.valueOf(prefs.getString(KEY_PLATFORM, "").orEmpty()) }.getOrNull()
-        return if (id == null || host == null || platform == null) {
-            null
-        } else {
-            SavedTv(id, prefs.getString(KEY_NAME, null) ?: host, host, platform)
-        }
+    override fun forget(tv: SavedTv) {
+        if (tv.platform == TvPlatform.ANDROID_TV) pins.remove(tv.id)
     }
 
-    override fun idFor(host: String, platform: TvPlatform): String =
-        last()?.takeIf { it.host == host && it.platform == platform }?.id ?: UUID.randomUUID().toString()
-
-    override fun save(tv: SavedTv) {
-        prefs.edit {
-            putString(KEY_ID, tv.id)
-            putString(KEY_NAME, tv.name)
-            putString(KEY_HOST, tv.host)
-            putString(KEY_PLATFORM, tv.platform.name)
-        }
-    }
-
-    private companion object {
-        const val KEY_ID = "id"
-        const val KEY_NAME = "name"
-        const val KEY_HOST = "host"
-        const val KEY_PLATFORM = "platform"
-    }
+    // Clears files, prefs, databases and this app's Keystore keys, then the system ends the process.
+    override fun clearAllData(): Boolean =
+        context.getSystemService(ActivityManager::class.java).clearApplicationUserData()
 }

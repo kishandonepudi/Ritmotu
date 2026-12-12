@@ -25,6 +25,7 @@ class AtvTvConnectionTest {
         var stored: ByteArray? = byteArrayOf(1)
         override fun pin(deviceId: String) = stored
         override fun save(deviceId: String, spkiSha256: ByteArray) = Unit
+        override fun remove(deviceId: String) = Unit
     }
     private val info = AtvClientInfo("model", "vendor", "1.0")
 

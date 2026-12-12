@@ -13,6 +13,9 @@ interface ServerPinStore {
     fun pin(deviceId: String): ByteArray?
 
     fun save(deviceId: String, spkiSha256: ByteArray)
+
+    /** Forgets the pin of one device (F11). */
+    fun remove(deviceId: String)
 }
 
 /**
@@ -40,6 +43,10 @@ class TinkServerPinStore(context: Context) : ServerPinStore {
     override fun save(deviceId: String, spkiSha256: ByteArray) {
         val sealed = aead.encrypt(spkiSha256, deviceId.toByteArray())
         prefs.edit().putString(deviceId, Base64.encodeToString(sealed, Base64.NO_WRAP)).apply()
+    }
+
+    override fun remove(deviceId: String) {
+        prefs.edit().remove(deviceId).apply()
     }
 
     private companion object {

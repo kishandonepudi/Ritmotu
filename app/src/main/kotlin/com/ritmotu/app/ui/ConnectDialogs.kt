@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
@@ -21,12 +23,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.ritmotu.app.remote.PairingUi
+import com.ritmotu.app.remote.SavedTv
 import com.ritmotu.core.data.connection.ConnectionError
 import com.ritmotu.core.data.connection.TvPlatform
 import com.ritmotu.core.discovery.DiscoveredTv
@@ -36,28 +40,42 @@ private const val CODE_LENGTH = 6
 /** Both protocols accept up to 500 characters at once. */
 private const val MAX_TEXT = 500
 
-/** Lists TVs found on the Wi-Fi (F1) and takes a manual IP address (F2). */
+/** What the TV picker can ask for. One holder, so the dialog keeps a short parameter list. */
+class TvPickerActions(
+    val onChoose: (DiscoveredTv) -> Unit,
+    val onSaved: (SavedTv) -> Unit,
+    val onForget: (SavedTv) -> Unit,
+    val onManual: (String, TvPlatform) -> Boolean,
+    val onClearAll: () -> Unit,
+    val onDismiss: () -> Unit
+)
+
+/** Saved TVs (F8/F11), TVs found on the Wi-Fi (F1) and a manual IP address (F2). */
 @Composable
-fun TvPickerDialog(
-    scanning: Boolean,
-    found: List<DiscoveredTv>,
-    onChoose: (DiscoveredTv) -> Unit,
-    onManual: (String, TvPlatform) -> Boolean,
-    onDismiss: () -> Unit
-) {
+fun TvPickerDialog(scanning: Boolean, found: List<DiscoveredTv>, saved: List<SavedTv>, actions: TvPickerActions) {
     var ip by remember { mutableStateOf("") }
     var ipError by remember { mutableStateOf(false) }
+    var confirmClear by remember { mutableStateOf(false) }
+    if (confirmClear) {
+        ClearAllDialog(onConfirm = actions.onClearAll, onCancel = { confirmClear = false })
+        return
+    }
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = actions.onDismiss,
         title = { Text("Find your TV") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (saved.isNotEmpty()) {
+                    Text("Saved TVs", style = MaterialTheme.typography.titleSmall)
+                    saved.forEach { tv -> SavedRow(tv, actions) }
+                    HorizontalDivider()
+                }
                 if (scanning) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (found.isEmpty() && !scanning) Text("No TVs found. Make sure the TV is on the same Wi-Fi.")
                 found.forEach { tv ->
                     Text(
                         "${tv.name}  ·  ${platformLabel(tv.platform)}",
-                        Modifier.fillMaxWidth().clickable { onChoose(tv) }.padding(vertical = 12.dp),
+                        Modifier.fillMaxWidth().clickable { actions.onChoose(tv) }.padding(vertical = 12.dp),
                         style = MaterialTheme.typography.bodyLarge
                     )
                 }
@@ -76,15 +94,41 @@ fun TvPickerDialog(
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TvPlatform.entries.forEach { platform ->
-                        OutlinedButton(onClick = { ipError = !onManual(ip, platform) }) {
+                        OutlinedButton(onClick = { ipError = !actions.onManual(ip, platform) }) {
                             Text(platformLabel(platform))
                         }
                     }
                 }
+                HorizontalDivider()
+                TextButton(onClick = { confirmClear = true }) { Text("Clear all data") }
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+        dismissButton = { TextButton(onClick = actions.onDismiss) { Text("Close") } }
+    )
+}
+
+@Composable
+private fun SavedRow(tv: SavedTv, actions: TvPickerActions) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "${tv.name}  ·  ${platformLabel(tv.platform)}",
+            Modifier.weight(1f).clickable { actions.onSaved(tv) }.padding(vertical = 12.dp),
+            style = MaterialTheme.typography.bodyLarge
+        )
+        TextButton(onClick = { actions.onForget(tv) }) { Text("Forget") }
+    }
+}
+
+/** F11 / D-013: "Clear all" leaves no app data behind. */
+@Composable
+private fun ClearAllDialog(onConfirm: () -> Unit, onCancel: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text("Clear all data?") },
+        text = { Text("This removes every saved TV, pairing and key from this phone. Ritmotu will close.") },
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Clear all") } },
+        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } }
     )
 }
 
