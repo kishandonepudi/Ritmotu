@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/quick_widget_background"
+    android:orientation="horizontal"
+    android:padding="4dp">
+
+    <ImageButton
+        android:id="@+id/quick_power"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@android:color/transparent"
+        android:contentDescription="@string/quick_key_power"
+        android:src="@drawable/ic_quick_power" />
+
+    <ImageButton
+        android:id="@+id/quick_vol_down"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@android:color/transparent"
+        android:contentDescription="@string/quick_key_vol_down"
+        android:src="@drawable/ic_quick_vol_down" />
+
+    <ImageButton
+        android:id="@+id/quick_vol_up"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@android:color/transparent"
+        android:contentDescription="@string/quick_key_vol_up"
+        android:src="@drawable/ic_quick_vol_up" />
+
+    <ImageButton
+        android:id="@+id/quick_mute"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@android:color/transparent"
+        android:contentDescription="@string/quick_key_mute"
+        android:src="@drawable/ic_quick_mute" />
+
+    <ImageButton
+        android:id="@+id/quick_home"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@android:color/transparent"
+        android:contentDescription="@string/quick_key_home"
+        android:src="@drawable/ic_quick_home" />
+
+</LinearLayout>
