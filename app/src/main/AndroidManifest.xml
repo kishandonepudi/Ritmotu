@@ -27,6 +27,24 @@
             </intent-filter>
         </activity>
 
+        <!-- F9. Exported only so the launcher can host it; it just draws buttons. -->
+        <receiver
+            android:name=".quick.QuickKeysWidget"
+            android:exported="true"
+            android:label="@string/quick_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_keys_widget_info" />
+        </receiver>
+
+        <!-- Widget taps arrive only through our own PendingIntents. -->
+        <receiver
+            android:name=".quick.QuickKeyReceiver"
+            android:exported="false" />
+
         <service
             android:name=".quick.PowerTileService"
             android:exported="true"
