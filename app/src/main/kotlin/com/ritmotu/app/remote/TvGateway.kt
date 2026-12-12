@@ -11,14 +11,19 @@ data class SavedTv(val id: String, val name: String, val host: String, val platf
     override fun toString(): String = "SavedTv(name=$name, platform=$platform)"
 }
 
-/** Remembers the last TV for auto-reconnect (F8). Kept in app-private prefs, which backups exclude. */
+/** Saved TVs (F8/F11) and the last one used, for auto-reconnect. App-private prefs, which backups exclude. */
 interface SavedTvStore {
+    fun all(): List<SavedTv>
+
     fun last(): SavedTv?
 
-    /** Our device ID for this TV: reused if it is the saved one, otherwise new. */
+    /** Our device ID for this TV: reused if it is already saved, otherwise new. */
     fun idFor(host: String, platform: TvPlatform): String
 
+    /** Adds or updates [tv] and makes it the last one used. */
     fun save(tv: SavedTv)
+
+    fun remove(id: String)
 }
 
 /** Everything the remote screen needs from the protocol modules, behind one seam for tests. */
@@ -37,4 +42,12 @@ interface TvGateway {
     suspend fun submitCode(deviceId: String, code: String): ConnectionError?
 
     fun cancelPairing()
+
+    /** Forgets one TV: removes its pin, so it must pair again (F11). */
+    fun forget(tv: SavedTv)
+
+    /** Wipes all app data, keys and certs (F11, D-013). The system closes the app. */
+
+    // Returns false if the system refused to wipe app data.
+    fun clearAllData(): Boolean
 }

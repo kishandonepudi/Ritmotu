@@ -46,6 +46,7 @@ data class RemoteUiState(
     val pickerOpen: Boolean = false,
     val scanning: Boolean = false,
     val found: List<DiscoveredTv> = emptyList(),
+    val saved: List<SavedTv> = emptyList(),
     val pairing: PairingUi? = null,
     val platform: TvPlatform? = null,
     /** Name of the Fire TV whose setup steps (F4) are on screen, waiting for the user to continue. */
@@ -102,7 +103,7 @@ class RemoteViewModel @Inject constructor(
 
     fun openPicker() {
         scanJob?.cancel()
-        mutableUi.update { it.copy(pickerOpen = true, scanning = true, found = emptyList()) }
+        mutableUi.update { it.copy(pickerOpen = true, scanning = true, found = emptyList(), saved = store.all()) }
         scanJob = viewModelScope.launch {
             gateway.scan()
                 .onCompletion { mutableUi.update { it.copy(scanning = false) } }
@@ -113,6 +114,45 @@ class RemoteViewModel @Inject constructor(
     fun closePicker() {
         scanJob?.cancel()
         mutableUi.update { it.copy(pickerOpen = false, scanning = false) }
+    }
+
+    /** A saved TV: already set up, so it connects at once (no Fire TV steps again). */
+    fun chooseSaved(tv: SavedTv) {
+        closePicker()
+        cancelFireSetup()
+        store.save(tv)
+        open(tv)
+    }
+
+    /** Forget device (F11): removes it and its pin. Disconnects first if it is the current TV. */
+    fun forget(tv: SavedTv) {
+        if (current?.id == tv.id) {
+            sessionJob?.cancel()
+            gateway.cancelPairing()
+            connection?.let { c -> viewModelScope.launch { c.disconnect() } }
+            connection = null
+            current = null
+            mutableUi.update {
+                it.copy(
+                    tvName = null,
+                    platform = null,
+                    pairing = null,
+                    reconnecting = false,
+                    connection = ConnectionState.Disconnected
+                )
+            }
+        }
+        gateway.forget(tv)
+        store.remove(tv.id)
+        mutableUi.update { it.copy(saved = store.all()) }
+    }
+
+    /** Clear all data (F11, D-013). The system wipes app data and closes the app. */
+    fun clearAllData() {
+        sessionJob?.cancel()
+        gateway.cancelPairing()
+        // If the system refuses the wipe, resume the session instead of leaving a dead screen.
+        if (!gateway.clearAllData()) current?.let(::open)
     }
 
     fun choose(tv: DiscoveredTv) = choose(tv.name, tv.host, tv.platform)

@@ -72,15 +72,39 @@ class RemoteViewModelTest {
             if (code == "ABC123") null.also { paired = true } else ConnectionError.PAIRING_REJECTED
 
         override fun cancelPairing() = Unit
+
+        val forgotten = mutableListOf<String>()
+        var cleared = false
+
+        override fun forget(tv: SavedTv) {
+            forgotten += tv.id
+        }
+
+        override fun clearAllData(): Boolean {
+            cleared = true
+            return true
+        }
     }
 
+    /** [saved] is the last TV used; [others] are the rest of the list. */
     private class FakeStore(var saved: SavedTv? = null) : SavedTvStore {
+        val others = mutableListOf<SavedTv>()
+
+        override fun all() = (listOfNotNull(saved) + others).distinctBy { it.id }
+
         override fun last() = saved
 
         override fun idFor(host: String, platform: TvPlatform) = "id-$host"
 
         override fun save(tv: SavedTv) {
+            saved?.let { if (it.id != tv.id) others += it }
+            others.removeAll { it.id == tv.id }
             saved = tv
+        }
+
+        override fun remove(id: String) {
+            others.removeAll { it.id == id }
+            if (saved?.id == id) saved = null
         }
     }
 
@@ -288,5 +312,40 @@ class RemoteViewModelTest {
         val vm = vm()
         vm.type("hello")
         assertTrue(gateway.connections.single().typed.isEmpty())
+    }
+
+    @Test fun `picker lists saved TVs and a saved Fire TV connects without the setup steps`() {
+        gateway.paired = true
+        val fire = SavedTv("f1", "Den", "10.0.0.8", TvPlatform.FIRE_TV)
+        store.others += fire
+        val vm = vm()
+        vm.openPicker()
+        assertEquals(listOf(fire), vm.ui.value.saved)
+        vm.chooseSaved(fire)
+        assertNull(vm.ui.value.fireSetup)
+        assertEquals(ConnectionState.Connected, vm.ui.value.connection)
+        assertEquals(fire, store.last())
+    }
+
+    @Test fun `forgetting the current TV disconnects it and removes its pin`() {
+        gateway.paired = true
+        val tv = SavedTv("a1", "Bedroom", "10.0.0.5", TvPlatform.ANDROID_TV)
+        store.saved = tv
+        val vm = vm()
+        val c = gateway.connections.single()
+        vm.forget(tv)
+        assertEquals(ConnectionState.Disconnected, c.state.value)
+        assertEquals(ConnectionState.Disconnected, vm.ui.value.connection)
+        assertNull(vm.ui.value.tvName)
+        assertEquals(listOf("a1"), gateway.forgotten)
+        assertTrue(store.all().isEmpty())
+        vm.reconnect()
+        assertEquals(1, gateway.connections.size)
+    }
+
+    @Test fun `clear all data hands off to the system wipe`() {
+        val vm = vm()
+        vm.clearAllData()
+        assertTrue(gateway.cleared)
     }
 }
