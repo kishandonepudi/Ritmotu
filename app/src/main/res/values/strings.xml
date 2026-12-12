@@ -2,4 +2,9 @@
 <resources>
     <string name="app_name">Ritmotu – TV Remote</string>
     <string name="placeholder_message">Ritmotu is getting ready.</string>
+    <!-- F9 widget and quick-settings tile -->
+    <string name="quick_tile_power">TV power</string>
+    <string name="quick_no_tv">Open Ritmotu and connect a TV first.</string>
+    <string name="quick_needs_pairing">Open Ritmotu to finish setup.</string>
+    <string name="quick_failed">Couldn\'t reach your TV. Check that it\'s on and on the same Wi-Fi.</string>
 </resources>

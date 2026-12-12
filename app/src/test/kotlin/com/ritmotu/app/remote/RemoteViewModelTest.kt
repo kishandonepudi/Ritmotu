@@ -113,7 +113,7 @@ class RemoteViewModelTest {
 
     private val main = UnconfinedTestDispatcher()
 
-    private fun vm() = RemoteViewModel(gateway, store, Backoff { 1.0 })
+    private fun vm() = RemoteViewModel(gateway, store, Backoff { 1.0 }, ActiveSession())
 
     private fun advance(ms: Long) {
         main.scheduler.advanceTimeBy(ms)
