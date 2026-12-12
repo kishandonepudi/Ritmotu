@@ -18,7 +18,7 @@ A fast, private phone remote for Android TV, Google TV and Fire TV devices, all 
 ## About
 Ritmotu turns your Android phone into a remote for the TV in front of you. It finds TVs on your local network, pairs securely, and sends key presses and text straight from phone to TV. There's no account, no cloud and no IR blaster.
 
-> **Project status:** early development. Core connection components are being built and tested; the app is not yet available on Google Play.
+> **Project status:** early development (0.2.0, unreleased). The app is not on Google Play yet. See [CHANGELOG.md](CHANGELOG.md) and the [known limits](#known-limits) below.
 
 ## Features
 | | Feature |
@@ -27,18 +27,41 @@ Ritmotu turns your Android phone into a remote for the TV in front of you. It fi
 | 🔐 | Secure pairing with Android TV and Google TV (TLS, on-screen code) |
 | 🔥 | Fire TV support over network ADB, with guided setup |
 | 🎮 | D-pad, OK, Back, Home, Menu, volume, mute, power and media keys |
-| 👆 | Touchpad mode with swipe gestures |
-| ⌨️ | Type on your phone to search on your TV |
-| 📺 | Multiple saved TVs and one-tap switching |
-| 🧩 | Home-screen widget and quick-settings tile |
-| 🌗 | Light and dark themes, haptics and TalkBack support |
+| 👆 | Touchpad: swipe to move, tap to select |
+| ⌨️ | Type on your phone to send text to your TV |
+| 📺 | Saved TVs, Forget a TV, and Clear all data |
+| 🔁 | Reconnects on its own if the connection drops |
+| 🧩 | Home-screen widget (Power, volume, Mute, Home) and a quick-settings Power tile |
+| ⚠️ | A clear message when a device isn't supported |
+| 🌗 | Light and dark themes, haptics and screen-reader labels |
 
 ## Supported devices
+Works with Android TV, Google TV and Fire TV devices.
 - **Android TV and Google TV:** devices with the built-in remote service (pairing code shown on the TV)
-- **Amazon Fire TV (Fire OS):** requires *Developer options → ADB debugging* turned on once
+- **Fire TV (Fire OS):** requires *Developer options → ADB debugging* turned on once
 - **Not supported:** Fire TV devices on Vega OS, Roku, Samsung Tizen, LG webOS, Apple TV
 
 Your phone and TV must be on the same Wi-Fi network.
+
+## Connecting your TV
+
+### Android TV and Google TV
+
+1. Turn on the TV and connect your phone to the same Wi-Fi network.
+2. Open Ritmotu and pick your TV from the list. If it isn't listed, enter its IP address.
+3. Type the code shown on the TV into Ritmotu. You only pair once per TV.
+
+### Fire TV (Fire OS)
+
+1. On the Fire TV, turn on *Developer options → ADB debugging*. Ritmotu's guided setup shows you where to find it.
+2. In Ritmotu, pick your Fire TV from the list or enter its IP address.
+3. When the TV asks whether to allow debugging, choose **Allow**.
+
+## Known limits
+
+- Sending keys to Android TV and Google TV devices has not been tested on a real TV yet.
+- On Fire TV, accented letters and emoji may not type.
+- Fire TV connections are not encrypted. Use them only on a home network you trust.
 
 ## Privacy
 Ritmotu is local-only by design:
