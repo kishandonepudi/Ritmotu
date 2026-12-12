@@ -4,15 +4,20 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -24,9 +29,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ritmotu.core.data.connection.ConnectionError
 import com.ritmotu.core.data.connection.ConnectionState
@@ -39,6 +51,9 @@ private val ArrowSize = 72.dp
 private val KeyWidth = 96.dp
 private val KeyHeight = 56.dp
 private val KeyCorner = 20.dp
+
+/** Test tag of the connection status line. */
+internal const val STATUS_TAG = "status"
 
 /** Main remote screen. Every key gives haptic feedback and is passed to [onKey]. */
 @Composable
@@ -57,27 +72,27 @@ fun RemoteScreen(
         onKey(key)
     }
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .systemBarsPadding()
-                .padding(horizontal = 24.dp, vertical = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Header(status, showRetry, onFind, onRetry)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                KeyButton("Power", RemoteKey.POWER, press, MaterialTheme.colorScheme.primaryContainer)
-                PadButton("Keyboard", onKeyboard)
-                KeyButton("Mute", RemoteKey.MUTE, press)
+        // Fills the screen as before; scrolls only when large fonts (up to 200%) make it taller.
+        BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding()) {
+            Column(
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight)
+                    .padding(horizontal = 24.dp, vertical = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                Header(status, showRetry, onFind, onRetry)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    val share = Modifier.weight(1f, fill = false)
+                    val power = MaterialTheme.colorScheme.primaryContainer
+                    PadButton("Power", "Power", { press(RemoteKey.POWER) }, share, power)
+                    PadButton("Keyboard", "Keyboard", onKeyboard, share)
+                    PadButton("Mute", "Mute", { press(RemoteKey.MUTE) }, share)
+                }
+                NavPad(press)
+                KeyRows.forEach { KeyRow(it, press) }
             }
-            NavPad(press)
-            KeyRow(listOf("Back" to RemoteKey.BACK, "Home" to RemoteKey.HOME, "Menu" to RemoteKey.MENU), press)
-            KeyRow(listOf("Vol −" to RemoteKey.VOL_DOWN, "Vol +" to RemoteKey.VOL_UP), press)
-            KeyRow(
-                listOf("◀◀" to RemoteKey.REWIND, "▶ ❚❚" to RemoteKey.PLAY_PAUSE, "▶▶" to RemoteKey.FAST_FORWARD),
-                press
-            )
         }
     }
 }
@@ -145,6 +160,11 @@ private fun Header(status: String, showRetry: Boolean, onFind: () -> Unit, onRet
             Text("Ritmotu", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text(
                 status,
+                // Polite live region: TalkBack reads each connection change, without the decorative dot.
+                Modifier.testTag(STATUS_TAG).semantics {
+                    liveRegion = LiveRegionMode.Polite
+                    contentDescription = status.removePrefix("● ")
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -169,7 +189,10 @@ internal fun DPad(press: (RemoteKey) -> Unit) {
             Arrow("▶", "Right", Alignment.CenterEnd) { press(RemoteKey.RIGHT) }
             Surface(
                 onClick = { press(RemoteKey.OK) },
-                modifier = Modifier.size(OkSize).align(Alignment.Center),
+                modifier = Modifier.size(OkSize).align(Alignment.Center).semantics {
+                    contentDescription = "OK"
+                    role = Role.Button
+                },
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primary
             ) {
@@ -185,42 +208,74 @@ internal fun DPad(press: (RemoteKey) -> Unit) {
 private fun BoxScope.Arrow(glyph: String, label: String, alignment: Alignment, tap: () -> Unit) {
     Surface(
         onClick = tap,
-        modifier = Modifier.size(ArrowSize).align(alignment).semantics { contentDescription = label },
+        modifier = Modifier.size(ArrowSize).align(alignment).semantics {
+            contentDescription = label
+            role = Role.Button
+        },
         shape = CircleShape,
         color = Color.Transparent
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Text(glyph, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                glyph,
+                Modifier.clearAndSetSemantics {},
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
     }
 }
 
+/** A remote key: the glyph shown and the name TalkBack reads. */
+private class Key(val label: String, val key: RemoteKey, val spoken: String = label)
+
 @Composable
-private fun KeyRow(keys: List<Pair<String, RemoteKey>>, press: (RemoteKey) -> Unit) {
+private fun KeyRow(keys: List<Key>, press: (RemoteKey) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-        keys.forEach { (label, key) -> KeyButton(label, key, press) }
+        keys.forEach { PadButton(it.label, it.spoken, { press(it.key) }, Modifier.weight(1f, fill = false)) }
     }
 }
 
+/** Grows with the font scale but not past its share of the row, so large text wraps instead of clipping. */
 @Composable
-private fun KeyButton(
+private fun PadButton(
     label: String,
-    key: RemoteKey,
-    press: (RemoteKey) -> Unit,
+    spoken: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     container: Color = MaterialTheme.colorScheme.surfaceVariant
-) = PadButton(label, { press(key) }, container)
-
-@Composable
-private fun PadButton(label: String, onClick: () -> Unit, container: Color = MaterialTheme.colorScheme.surfaceVariant) {
+) {
     Surface(
         onClick = onClick,
-        modifier = Modifier.size(width = KeyWidth, height = KeyHeight),
+        modifier = modifier
+            .sizeIn(minWidth = KeyWidth, minHeight = KeyHeight)
+            .semantics {
+                contentDescription = spoken
+                role = Role.Button
+            },
         shape = RoundedCornerShape(KeyCorner),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         color = container
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(
+                label,
+                Modifier.padding(horizontal = 8.dp).clearAndSetSemantics {},
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
+
+/** Rows below the navigation pad. Glyph keys carry a spoken name for TalkBack. */
+private val KeyRows = listOf(
+    listOf(Key("Back", RemoteKey.BACK), Key("Home", RemoteKey.HOME), Key("Menu", RemoteKey.MENU)),
+    listOf(Key("Vol −", RemoteKey.VOL_DOWN, "Volume down"), Key("Vol +", RemoteKey.VOL_UP, "Volume up")),
+    listOf(
+        Key("◀◀", RemoteKey.REWIND, "Rewind"),
+        Key("▶ ❚❚", RemoteKey.PLAY_PAUSE, "Play or pause"),
+        Key("▶▶", RemoteKey.FAST_FORWARD, "Fast forward")
+    )
+)

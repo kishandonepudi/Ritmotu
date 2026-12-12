@@ -3,6 +3,7 @@ package com.ritmotu.app.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -25,6 +26,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -75,7 +80,10 @@ fun TvPickerDialog(scanning: Boolean, found: List<DiscoveredTv>, saved: List<Sav
                 found.forEach { tv ->
                     Text(
                         "${tv.name}  ·  ${platformLabel(tv.platform)}",
-                        Modifier.fillMaxWidth().clickable { actions.onChoose(tv) }.padding(vertical = 12.dp),
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable(onClickLabel = "Connect", role = Role.Button) { actions.onChoose(tv) }
+                            .padding(vertical = 12.dp),
                         style = MaterialTheme.typography.bodyLarge
                     )
                 }
@@ -92,7 +100,7 @@ fun TvPickerDialog(scanning: Boolean, found: List<DiscoveredTv>, saved: List<Sav
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TvPlatform.entries.forEach { platform ->
                         OutlinedButton(onClick = { ipError = !actions.onManual(ip, platform) }) {
                             Text(platformLabel(platform))
@@ -113,7 +121,10 @@ private fun SavedRow(tv: SavedTv, actions: TvPickerActions) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             "${tv.name}  ·  ${platformLabel(tv.platform)}",
-            Modifier.weight(1f).clickable { actions.onSaved(tv) }.padding(vertical = 12.dp),
+            Modifier
+                .weight(1f)
+                .clickable(onClickLabel = "Connect", role = Role.Button) { actions.onSaved(tv) }
+                .padding(vertical = 12.dp),
             style = MaterialTheme.typography.bodyLarge
         )
         TextButton(onClick = { actions.onForget(tv) }) { Text("Forget") }
@@ -140,7 +151,7 @@ fun PairingDialog(pairing: PairingUi, onSubmit: (String) -> Unit, onRetry: () ->
         onDismissRequest = onCancel,
         title = { Text("Pair with your TV") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when {
                     pairing.awaitingCode -> {
                         Text("Type the code shown on your TV.")
@@ -164,7 +175,13 @@ fun PairingDialog(pairing: PairingUi, onSubmit: (String) -> Unit, onRetry: () ->
 
                     else -> {}
                 }
-                pairing.error?.let { Text(pairingErrorText(it), color = MaterialTheme.colorScheme.error) }
+                pairing.error?.let {
+                    Text(
+                        pairingErrorText(it),
+                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
             }
         },
         confirmButton = {
@@ -198,7 +215,7 @@ fun FireTvSetupDialog(tvName: String, onContinue: () -> Unit, onCancel: () -> Un
         onDismissRequest = onCancel,
         title = { Text("Set up $tvName") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("1. On the TV, open Settings > My Fire TV > Developer options.")
                 Text("2. Turn on ADB debugging.")
                 Text("3. Tap Connect here. When the TV asks \"Allow debugging?\", choose Allow.")
@@ -221,7 +238,7 @@ fun KeyboardDialog(onSend: (String) -> Unit, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text("Type on the TV") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Select a text field on the TV first, such as search.")
                 Text("Fire TV accepts plain letters and numbers best.")
                 OutlinedTextField(
