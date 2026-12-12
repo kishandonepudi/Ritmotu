@@ -37,6 +37,42 @@ android {
     }
 }
 
+// Play wants the privacy policy and licence notices inside the app (B1, B3). Copying them at
+// build time keeps the docs in the repo as the only copy to edit.
+abstract class CopyLegalDocs : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val privacyPolicy: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val notices: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val dir = outputDir.get().asFile.resolve("legal")
+        dir.deleteRecursively()
+        dir.mkdirs()
+        privacyPolicy.get().asFile.copyTo(dir.resolve("privacy_policy.md"))
+        notices.get().asFile.copyTo(dir.resolve("third_party_notices.md"))
+    }
+}
+
+val copyLegalDocs = tasks.register<CopyLegalDocs>("copyLegalDocs") {
+    privacyPolicy.set(rootProject.layout.projectDirectory.file("docs/legal/privacy-policy-public.md"))
+    notices.set(rootProject.layout.projectDirectory.file("THIRD_PARTY_NOTICES.md"))
+    outputDir.set(layout.buildDirectory.dir("generated/legalAssets"))
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(copyLegalDocs, CopyLegalDocs::outputDir)
+    }
+}
+
 dependencies {
     implementation(projects.coreUi)
     implementation(projects.coreData)
