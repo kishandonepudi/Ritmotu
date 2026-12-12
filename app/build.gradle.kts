@@ -15,6 +15,10 @@ android {
 
 dependencies {
     implementation(projects.coreUi)
+    implementation(projects.coreData)
+    implementation(projects.coreDiscovery)
+    implementation(projects.coreProtocolAtv)
+    implementation(projects.coreProtocolAdb)
     implementation(projects.featureDevices)
     implementation(projects.featureRemote)
     implementation(projects.featureSettings)
@@ -23,6 +27,9 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
 
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)

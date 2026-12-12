@@ -1,0 +1,143 @@
+package com.ritmotu.app.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.ritmotu.app.remote.PairingUi
+import com.ritmotu.core.data.connection.ConnectionError
+import com.ritmotu.core.data.connection.TvPlatform
+import com.ritmotu.core.discovery.DiscoveredTv
+
+private const val CODE_LENGTH = 6
+
+/** Lists TVs found on the Wi-Fi (F1) and takes a manual IP address (F2). */
+@Composable
+fun TvPickerDialog(
+    scanning: Boolean,
+    found: List<DiscoveredTv>,
+    onChoose: (DiscoveredTv) -> Unit,
+    onManual: (String, TvPlatform) -> Boolean,
+    onDismiss: () -> Unit
+) {
+    var ip by remember { mutableStateOf("") }
+    var ipError by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Find your TV") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (scanning) LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (found.isEmpty() && !scanning) Text("No TVs found. Make sure the TV is on the same Wi-Fi.")
+                found.forEach { tv ->
+                    Text(
+                        "${tv.name}  ·  ${platformLabel(tv.platform)}",
+                        Modifier.fillMaxWidth().clickable { onChoose(tv) }.padding(vertical = 12.dp),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+                HorizontalDivider()
+                OutlinedTextField(
+                    value = ip,
+                    onValueChange = {
+                        ip = it
+                        ipError = false
+                    },
+                    label = { Text("Or enter the TV's IP address") },
+                    isError = ipError,
+                    supportingText = { if (ipError) Text("Enter an address like 192.168.1.20") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TvPlatform.entries.forEach { platform ->
+                        OutlinedButton(onClick = { ipError = !onManual(ip, platform) }) {
+                            Text(platformLabel(platform))
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+    )
+}
+
+/** Asks for the 6-character code the TV shows (F3). */
+@Composable
+fun PairingDialog(pairing: PairingUi, onSubmit: (String) -> Unit, onRetry: () -> Unit, onCancel: () -> Unit) {
+    var code by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text("Pair with your TV") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                when {
+                    pairing.awaitingCode -> {
+                        Text("Type the code shown on your TV.")
+                        OutlinedTextField(
+                            value = code,
+                            onValueChange = { code = it.take(CODE_LENGTH) },
+                            label = { Text("Code") },
+                            isError = pairing.error != null,
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(
+                                capitalization = KeyboardCapitalization.Characters,
+                                keyboardType = KeyboardType.Ascii
+                            )
+                        )
+                    }
+
+                    pairing.error == null -> {
+                        Text("Asking the TV for a code…")
+                        LinearProgressIndicator(Modifier.fillMaxWidth())
+                    }
+
+                    else -> {}
+                }
+                pairing.error?.let { Text(pairingErrorText(it), color = MaterialTheme.colorScheme.error) }
+            }
+        },
+        confirmButton = {
+            when {
+                pairing.awaitingCode ->
+                    TextButton(onClick = { onSubmit(code) }, enabled = code.length == CODE_LENGTH) { Text("Pair") }
+
+                pairing.error != null -> TextButton(onClick = onRetry) { Text("Try again") }
+            }
+        },
+        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } }
+    )
+}
+
+private fun platformLabel(platform: TvPlatform) = when (platform) {
+    TvPlatform.ANDROID_TV -> "Android TV / Google TV"
+    TvPlatform.FIRE_TV -> "Fire TV"
+}
+
+private fun pairingErrorText(error: ConnectionError) = when (error) {
+    ConnectionError.PAIRING_REJECTED -> "That code didn't match. Check the TV and try again."
+    ConnectionError.TIMEOUT -> "The code expired. Ask the TV for a new one."
+    ConnectionError.UNREACHABLE -> "Can't reach the TV. Is it on and on the same Wi-Fi?"
+    else -> "Pairing didn't work. Try again."
+}

@@ -1,0 +1,177 @@
+package com.ritmotu.app.remote
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.ritmotu.core.data.connection.ConnectionError
+import com.ritmotu.core.data.connection.ConnectionState
+import com.ritmotu.core.data.connection.RemoteKey
+import com.ritmotu.core.data.connection.TvConnection
+import com.ritmotu.core.data.connection.TvPlatform
+import com.ritmotu.core.discovery.DiscoveredTv
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** Pairing dialog state: [awaitingCode] once the TV shows its code; [error] from the last step. */
+data class PairingUi(val awaitingCode: Boolean, val error: ConnectionError? = null)
+
+data class RemoteUiState(
+    val tvName: String? = null,
+    val connection: ConnectionState = ConnectionState.Disconnected,
+    val pickerOpen: Boolean = false,
+    val scanning: Boolean = false,
+    val found: List<DiscoveredTv> = emptyList(),
+    val pairing: PairingUi? = null
+)
+
+/** Drives the remote screen: pick a TV (F1/F2), pair (F3), send keys (F5), reconnect the last TV (F8). */
+@Suppress("TooManyFunctions") // One public handler per UI event of the remote screen.
+@HiltViewModel
+class RemoteViewModel @Inject constructor(private val gateway: TvGateway, private val store: SavedTvStore) :
+    ViewModel() {
+    private val mutableUi = MutableStateFlow(RemoteUiState())
+    val ui: StateFlow<RemoteUiState> = mutableUi.asStateFlow()
+
+    private var current: SavedTv? = null
+    private var connection: TvConnection? = null
+    private var sessionJob: Job? = null
+    private var scanJob: Job? = null
+
+    // One consumer, so key presses reach the TV in the order they were pressed.
+    private val keys = Channel<RemoteKey>(KEY_BUFFER, BufferOverflow.DROP_OLDEST)
+
+    init {
+        viewModelScope.launch { for (key in keys) connection?.send(key) }
+        store.last()?.let(::open)
+    }
+
+    fun openPicker() {
+        scanJob?.cancel()
+        mutableUi.update { it.copy(pickerOpen = true, scanning = true, found = emptyList()) }
+        scanJob = viewModelScope.launch {
+            gateway.scan()
+                .onCompletion { mutableUi.update { it.copy(scanning = false) } }
+                .collect { list -> mutableUi.update { it.copy(found = list) } }
+        }
+    }
+
+    fun closePicker() {
+        scanJob?.cancel()
+        mutableUi.update { it.copy(pickerOpen = false, scanning = false) }
+    }
+
+    fun choose(tv: DiscoveredTv) = choose(tv.name, tv.host, tv.platform)
+
+    /** Manual IP entry (F2). Returns false, and does nothing, for an address that is not an IPv4 literal. */
+    fun chooseManual(host: String, platform: TvPlatform): Boolean {
+        val trimmed = host.trim()
+        if (!IPV4.matches(trimmed)) return false
+        choose(trimmed, trimmed, platform)
+        return true
+    }
+
+    fun press(key: RemoteKey) {
+        keys.trySend(key)
+    }
+
+    fun reconnect() {
+        current?.let(::open)
+    }
+
+    fun submitCode(code: String) {
+        val tv = current ?: return
+        val c = connection
+        viewModelScope.launch {
+            val error = gateway.submitCode(tv.id, code.trim().uppercase())
+            // The user may have switched TVs meanwhile: a late answer for the old one is ignored.
+            if (current !== tv) return@launch
+            when (error) {
+                null -> {
+                    mutableUi.update { it.copy(pairing = null) }
+                    c?.connect()
+                }
+
+                // A wrong code keeps the session open, so the user can type it again.
+                ConnectionError.PAIRING_REJECTED -> mutableUi.update { it.copy(pairing = PairingUi(true, error)) }
+
+                else -> mutableUi.update { it.copy(pairing = PairingUi(false, error)) }
+            }
+        }
+    }
+
+    fun retryPairing() {
+        current?.let(::startPairing)
+    }
+
+    fun cancelPairing() {
+        gateway.cancelPairing()
+        mutableUi.update { it.copy(pairing = null) }
+    }
+
+    override fun onCleared() {
+        gateway.cancelPairing()
+        val c = connection ?: return
+        // viewModelScope is already cancelled here; the close must still run.
+        CoroutineScope(Dispatchers.IO + NonCancellable).launch { c.disconnect() }
+    }
+
+    private fun choose(name: String, host: String, platform: TvPlatform) {
+        closePicker()
+        val tv = SavedTv(store.idFor(host, platform), name, host, platform)
+        store.save(tv)
+        open(tv)
+    }
+
+    private fun open(tv: SavedTv) {
+        val previous = connection
+        sessionJob?.cancel()
+        gateway.cancelPairing()
+        // Its own job, not the session job: a quick switch to a third TV must not cancel this close.
+        previous?.let { p -> viewModelScope.launch { p.disconnect() } }
+        // Keys still queued were meant for the old TV.
+        do {
+            val drained = keys.tryReceive().isSuccess
+        } while (drained)
+        current = tv
+        val c = gateway.connection(tv)
+        connection = c
+        mutableUi.update { it.copy(tvName = tv.name, pairing = null, connection = ConnectionState.Connecting) }
+        sessionJob = viewModelScope.launch {
+            launch {
+                c.state.collect { s ->
+                    mutableUi.update { it.copy(connection = s) }
+                    if (s == ConnectionState.PairingRequired && mutableUi.value.pairing == null) startPairing(tv)
+                }
+            }
+            c.connect()
+        }
+    }
+
+    private fun startPairing(tv: SavedTv) {
+        mutableUi.update { it.copy(pairing = PairingUi(awaitingCode = false)) }
+        viewModelScope.launch {
+            val error = gateway.startPairing(tv.host)
+            if (current === tv) {
+                mutableUi.update { it.copy(pairing = PairingUi(awaitingCode = error == null, error = error)) }
+            }
+        }
+    }
+
+    private companion object {
+        val IPV4 = Regex("""^((25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(25[0-5]|2[0-4]\d|1?\d?\d)$""")
+
+        /** Keys queued while a send is in flight; older ones are dropped first (ADR-0004: stale keys are worse). */
+        const val KEY_BUFFER = 8
+    }
+}
