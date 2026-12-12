@@ -2,7 +2,7 @@
 [versions]
 agp = "9.5.3"
 # Hilt 2.61 reads Kotlin metadata only up to 2.4; bump when Hilt supports 2.5.
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 ksp = "2.3.15"
 hilt = "2.61"
 # 2026.11.01+ (Compose 1.13) needs compileSdk 37.1; bump together with the SDK platform.
