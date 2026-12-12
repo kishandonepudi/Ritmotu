@@ -59,8 +59,8 @@ class AboutScreenTest {
     fun licensesOpenAndShowBundledText() {
         show()
         composeRule.onNodeWithText("Open-source licenses").performScrollTo().performClick()
-        composeRule.onNodeWithText("Third-Party Notices", substring = true).assertIsDisplayed()
-        composeRule.onAllNodesWithText("Apache-2.0", substring = true).onFirst().assertExists()
+        composeRule.onNodeWithText("Open-source licences", substring = true).assertIsDisplayed()
+        composeRule.onAllNodesWithText("Apache License 2.0", substring = true).onFirst().assertExists()
     }
 
     @Test
