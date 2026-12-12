@@ -13,10 +13,10 @@ class DocLineTest {
     }
 
     @Test
-    fun `bold and code marks are dropped and bullets become dots`() {
+    fun `bold, italic and code marks are dropped and bullets become dots`() {
         assertEquals(
-            listOf(DocLine("• We collect no data. Uses x", heading = false)),
-            parseDocument("- **We collect no data.** Uses `x`")
+            listOf(DocLine("• We collect no data. Uses x, planned", heading = false)),
+            parseDocument("- **We collect no data.** Uses `x`, *planned*")
         )
     }
 

@@ -11,7 +11,7 @@ internal const val LICENSES_ASSET = "legal/third_party_notices.md"
 
 private val HeadingPrefix = Regex("^#{1,6}\\s+")
 private val TableDivider = Regex("^\\|[\\s:|-]+\\|$")
-private val Emphasis = Regex("\\*\\*|`")
+private val Emphasis = Regex("\\*+|`")
 
 /**
  * Handles only the markdown our two legal docs use, which avoids adding a markdown library.
