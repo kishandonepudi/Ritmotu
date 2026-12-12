@@ -117,10 +117,21 @@ class AtvTvConnectionTest {
         assertEquals(ConnectionState.Error(ConnectionError.NOT_SUPPORTED), c.state.value)
     }
 
-    @Test fun `TLS handshake failure without a pin mismatch is not supported`() = runBlocking {
-        val c = AtvTvConnection("id", pins, info, Dispatchers.IO) { throw SSLHandshakeException("not tls") }
+    @Test fun `TLS handshake reset without a pin mismatch stays a TLS failure`() = runBlocking {
+        val c = AtvTvConnection("id", pins, info, Dispatchers.IO) { throw SSLHandshakeException("connection reset") }
         c.connect()
-        assertEquals(ConnectionState.Error(ConnectionError.NOT_SUPPORTED), c.state.value)
+        assertEquals(ConnectionState.Error(ConnectionError.TLS_FAILURE), c.state.value)
+    }
+
+    @Test fun `error frame after start is a lost connection, so it is retried`() = runBlocking {
+        fakeTv { s ->
+            s.send(ControlFrame.newBuilder().setError(ControlError.newBuilder().setValue(true)).build())
+            runCatching { s.receive() }
+        }
+        val c = connection()
+        c.connect()
+        val lost = withTimeout(5_000) { c.state.first { it is ConnectionState.Error } }
+        assertEquals(ConnectionState.Error(ConnectionError.CONNECTION_LOST), lost)
     }
 
     @Test fun `pin mismatch is never reported as not supported`() = runBlocking {

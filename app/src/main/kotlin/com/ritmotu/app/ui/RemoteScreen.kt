@@ -128,6 +128,9 @@ private fun errorText(tvName: String?, reason: ConnectionError, platform: TvPlat
     platform == TvPlatform.FIRE_TV && reason == ConnectionError.TIMEOUT ->
         "No answer from the TV. Check it's on, choose Allow if it asks, then retry."
 
+    reason == ConnectionError.TLS_FAILURE ->
+        "Couldn't set up a secure connection to ${tvName ?: "the TV"}. Retry, or pair again if it keeps failing."
+
     else -> "Can't reach the TV (${reason.name.lowercase().replace('_', ' ')})"
 }
 

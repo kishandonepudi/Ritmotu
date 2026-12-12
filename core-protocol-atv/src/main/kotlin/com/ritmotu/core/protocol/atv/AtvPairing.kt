@@ -44,10 +44,6 @@ class AtvPairing(
             exchange(s, PairingMessages.configuration()) { it.hasConfigurationAck() }
             codeShownAt = System.nanoTime()
             null
-        } catch (expected: SSLException) {
-            close()
-            // Pairing pins nothing yet, so a TLS failure here means the peer does not speak our TLS (F10).
-            ConnectionError.NOT_SUPPORTED
         } catch (e: IOException) {
             close()
             errorFor(e)

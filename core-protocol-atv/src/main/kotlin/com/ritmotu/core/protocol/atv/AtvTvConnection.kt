@@ -106,11 +106,10 @@ class AtvTvConnection internal constructor(
         } catch (expected: SSLException) {
             attached?.let { release(it, lost = false) }
             // Once open() returned, the pin was verified: a TLS failure now (TLS 1.3) means the TV rejected us.
-            // Before that, a pin mismatch is already RePairRequired, so this peer does not speak our TLS (F10).
             if (attached != null) {
                 ConnectionState.PairingRequired
             } else {
-                ConnectionState.Error(ConnectionError.NOT_SUPPORTED)
+                ConnectionState.Error(ConnectionError.TLS_FAILURE)
             }
         } catch (e: IOException) {
             attached?.let { release(it, lost = false) }
@@ -227,6 +226,7 @@ class AtvTvConnection internal constructor(
     }
 }
 
+/** Handshake failures only: once `started`, every read-loop failure is CONNECTION_LOST (retried). */
 private fun errorFor(e: IOException): ConnectionError = when (e) {
     is SocketTimeoutException -> ConnectionError.TIMEOUT
     is SSLException -> ConnectionError.TLS_FAILURE

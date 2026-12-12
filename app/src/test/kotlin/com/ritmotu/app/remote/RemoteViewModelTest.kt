@@ -226,6 +226,8 @@ class RemoteViewModelTest {
         )
         assertTrue(statusText(null, unsupported).startsWith("● This TV isn't supported."))
         assertTrue(statusText("Den", unsupported, TvPlatform.FIRE_TV).contains("Vega OS aren't supported"))
+        val tls = statusText("Den", ConnectionState.Error(ConnectionError.TLS_FAILURE), TvPlatform.ANDROID_TV)
+        assertTrue(tls.startsWith("● Couldn't set up a secure connection to Den."))
     }
 
     @Test fun `a dropped session reconnects after the backoff and drops keys meanwhile`() {
