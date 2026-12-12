@@ -55,7 +55,10 @@ private val KeyCorner = 20.dp
 /** Test tag of the connection status line. */
 internal const val STATUS_TAG = "status"
 
-/** Main remote screen. Every key gives haptic feedback and is passed to [onKey]. */
+/**
+ * Main remote screen. Every key gives haptic feedback and is passed to [onKey].
+ * [touchpad] picks the touchpad over the D-pad; the caller keeps it across launches.
+ */
 @Composable
 fun RemoteScreen(
     status: String,
@@ -64,6 +67,8 @@ fun RemoteScreen(
     onRetry: () -> Unit,
     onKey: (RemoteKey) -> Unit,
     onKeyboard: () -> Unit,
+    touchpad: Boolean,
+    onTouchpadChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val haptics = LocalHapticFeedback.current
@@ -90,7 +95,7 @@ fun RemoteScreen(
                     PadButton("Keyboard", "Keyboard", onKeyboard, share)
                     PadButton("Mute", "Mute", { press(RemoteKey.MUTE) }, share)
                 }
-                NavPad(press)
+                NavPad(press, touchpad, onTouchpadChange)
                 KeyRows.forEach { KeyRow(it, press) }
             }
         }

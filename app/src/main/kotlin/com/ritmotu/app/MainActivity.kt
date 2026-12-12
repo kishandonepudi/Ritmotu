@@ -1,5 +1,6 @@
 package com.ritmotu.app
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -9,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.core.content.edit
 import com.ritmotu.app.remote.RemoteViewModel
 import com.ritmotu.app.ui.FireTvSetupDialog
 import com.ritmotu.app.ui.KeyboardDialog
@@ -25,6 +27,10 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val viewModel: RemoteViewModel by viewModels()
+
+    // UI choices only, in a private file; shared_prefs is excluded from backup and transfer.
+    private val uiPrefs by lazy { getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE) }
+
     private val pickerActions by lazy {
         TvPickerActions(
             onChoose = viewModel::choose,
@@ -42,13 +48,19 @@ class MainActivity : ComponentActivity() {
             RitmotuTheme {
                 val ui by viewModel.ui.collectAsState()
                 var keyboardOpen by rememberSaveable { mutableStateOf(false) }
+                var touchpad by rememberSaveable { mutableStateOf(uiPrefs.getBoolean(KEY_TOUCHPAD, false)) }
                 RemoteScreen(
                     status = statusText(ui.tvName, ui.connection, ui.platform, ui.reconnecting),
                     showRetry = ui.connection is ConnectionState.Error,
                     onFind = viewModel::openPicker,
                     onRetry = viewModel::reconnect,
                     onKey = viewModel::press,
-                    onKeyboard = { keyboardOpen = true }
+                    onKeyboard = { keyboardOpen = true },
+                    touchpad = touchpad,
+                    onTouchpadChange = { on ->
+                        touchpad = on
+                        uiPrefs.edit { putBoolean(KEY_TOUCHPAD, on) }
+                    }
                 )
                 if (keyboardOpen) {
                     KeyboardDialog(
@@ -86,5 +98,10 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         viewModel.setForeground(false)
         super.onStop()
+    }
+
+    private companion object {
+        const val UI_PREFS = "ritmotu_ui"
+        const val KEY_TOUCHPAD = "touchpad"
     }
 }

@@ -1,5 +1,9 @@
 package com.ritmotu.app.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -19,6 +23,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ritmotu.core.data.connection.ConnectionState
 import com.ritmotu.core.ui.theme.RitmotuTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -29,12 +34,30 @@ class RemoteScreenAccessibilityTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private fun setScreen(status: String = statusText("Living room", ConnectionState.Connected)) =
-        composeRule.setContent {
-            RitmotuTheme {
-                RemoteScreen(status, showRetry = false, onFind = {}, onRetry = {}, onKey = {}, onKeyboard = {})
-            }
+    /** Choices passed to onTouchpadChange, in order (the screen persists them through it). */
+    private val touchpadChoices = mutableListOf<Boolean>()
+
+    private fun setScreen(
+        status: String = statusText("Living room", ConnectionState.Connected),
+        startOnTouchpad: Boolean = false
+    ) = composeRule.setContent {
+        RitmotuTheme {
+            var touchpad by remember { mutableStateOf(startOnTouchpad) }
+            RemoteScreen(
+                status,
+                showRetry = false,
+                onFind = {},
+                onRetry = {},
+                onKey = {},
+                onKeyboard = {},
+                touchpad = touchpad,
+                onTouchpadChange = {
+                    touchpadChoices += it
+                    touchpad = it
+                }
+            )
         }
+    }
 
     @Test
     fun everyRemoteButtonHasASpokenLabel() {
@@ -80,5 +103,14 @@ class RemoteScreenAccessibilityTest {
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Touchpad on"))
             .performClick()
         composeRule.onNodeWithContentDescription("OK").assertExists()
+    }
+
+    @Test
+    fun savedTouchpadChoiceIsShownAndChangesAreReported() {
+        setScreen(startOnTouchpad = true)
+        composeRule.onNodeWithTag(TOUCHPAD_TAG).assertExists()
+        composeRule.onNodeWithText("Use D-pad").performScrollTo().performClick()
+        composeRule.onAllNodesWithTag(TOUCHPAD_TAG).assertCountEquals(0)
+        assertEquals(listOf(false), touchpadChoices)
     }
 }
