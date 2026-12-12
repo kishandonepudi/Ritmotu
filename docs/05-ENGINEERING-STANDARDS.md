@@ -8,6 +8,7 @@ Kotlin (latest stable), Compose + Material 3, Hilt, Coroutines/Flow, DataStore, 
 - ktlint + detekt with zero warnings. No `!!`. No blocking I/O on the main thread. Every network call has a timeout.
 - Never log secrets, PINs, IPs or typed text (use the `RedactingLogger`).
 - Public APIs get KDoc. Strings live in resources; no hard-coded UI text.
+- Comments, KDoc, commit messages and PR text are written in a plain human voice (CLAUDE.md 9b, D-035). Comment the why, not the what. Example commit: `fix(atv): re-pair only when the TV rejects our cert` with a body like "A reset after the pin check is a network blip, not a lost pairing." Not: "This commit ensures robust handling of..."
 
 ## Pipeline order (strict, saves time and tokens)
 1. **Build**: the author implements and runs `./gradlew assembleDebug assembleDebugAndroidTest lint detekt ktlintCheck`. It must be green.
