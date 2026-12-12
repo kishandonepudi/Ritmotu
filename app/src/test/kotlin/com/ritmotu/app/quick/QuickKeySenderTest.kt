@@ -1,5 +1,6 @@
 package com.ritmotu.app.quick
 
+import com.ritmotu.app.remote.ActiveSession
 import com.ritmotu.app.remote.SavedTv
 import com.ritmotu.app.remote.SavedTvStore
 import com.ritmotu.app.remote.TvGateway
@@ -10,17 +11,21 @@ import com.ritmotu.core.data.connection.TvConnection
 import com.ritmotu.core.data.connection.TvPlatform
 import com.ritmotu.core.discovery.DiscoveredTv
 import java.io.IOException
+import java.security.KeyStoreException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -88,8 +93,66 @@ class QuickKeySenderTest {
 
     private val livingRoom = SavedTv("id-1", "Living room", "192.168.1.20", TvPlatform.ANDROID_TV)
 
-    private fun TestScope.sender(gateway: TvGateway, store: SavedTvStore, scope: CoroutineScope = backgroundScope) =
-        QuickKeySender(gateway, store, scope, LINGER)
+    private fun TestScope.sender(
+        gateway: TvGateway,
+        store: SavedTvStore,
+        session: ActiveSession = ActiveSession(),
+        scope: CoroutineScope = backgroundScope
+    ) = QuickKeySender(gateway, store, session, scope, LINGER)
+
+    @Test
+    fun `a queued press gives up within the press timeout`() = runTest {
+        val gateway = FakeGateway { awaitCancellation() }
+        val sender = sender(gateway, FakeStore(livingRoom))
+
+        val first = async { sender.send(RemoteKey.VOL_UP) }
+        val second = async { sender.send(RemoteKey.VOL_UP) }
+
+        assertEquals(QuickResult.FAILED, second.await())
+        assertTrue(currentTime <= QuickKeySender.PRESS_TIMEOUT_MS)
+        assertEquals(QuickResult.FAILED, first.await())
+    }
+
+    @Test
+    fun `a Keystore failure does not crash the press`() = runTest {
+        val gateway = FakeGateway { throw KeyStoreException("locked") }
+        val unchecked = FakeGateway { throw IllegalArgumentException("bad key") }
+
+        assertEquals(QuickResult.FAILED, sender(gateway, FakeStore(livingRoom)).send(RemoteKey.POWER))
+        assertEquals(QuickResult.FAILED, sender(unchecked, FakeStore(livingRoom)).send(RemoteKey.POWER))
+    }
+
+    @Test
+    fun `reuses the remote screen session for the same TV`() = runTest {
+        val gateway = FakeGateway { ConnectionState.Connected }
+        val shared = FakeConnection { ConnectionState.Connected }.apply { state.value = ConnectionState.Connected }
+        val session = ActiveSession().apply { publish(livingRoom.id, shared) }
+
+        assertEquals(QuickResult.SENT, sender(gateway, FakeStore(livingRoom), session).send(RemoteKey.MUTE))
+
+        assertEquals(listOf(RemoteKey.MUTE), shared.sent)
+        assertTrue(gateway.connections.isEmpty())
+        assertSame(shared, session.connectionFor(livingRoom.id))
+    }
+
+    @Test
+    fun `opens its own session when the remote screen is on another TV`() = runTest {
+        val gateway = FakeGateway { ConnectionState.Connected }
+        val other = FakeConnection { ConnectionState.Connected }.apply { state.value = ConnectionState.Connected }
+        val session = ActiveSession().apply { publish("other-tv", other) }
+
+        assertEquals(QuickResult.SENT, sender(gateway, FakeStore(livingRoom), session).send(RemoteKey.MUTE))
+
+        assertTrue(other.sent.isEmpty())
+        assertEquals(listOf(RemoteKey.MUTE), gateway.connections.single().sent)
+    }
+
+    @Test
+    fun `a Fire TV still waiting for Allow debugging asks to finish setup`() = runTest {
+        val gateway = FakeGateway { ConnectionState.Error(ConnectionError.ACCESS_DENIED) }
+
+        assertEquals(QuickResult.NEEDS_PAIRING, sender(gateway, FakeStore(livingRoom)).send(RemoteKey.POWER))
+    }
 
     @Test
     fun `no saved TV is a no-op with feedback`() = runTest {

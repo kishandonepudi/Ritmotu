@@ -61,7 +61,8 @@ data class RemoteUiState(
 class RemoteViewModel @Inject constructor(
     private val gateway: TvGateway,
     private val store: SavedTvStore,
-    private val backoff: Backoff
+    private val backoff: Backoff,
+    private val session: ActiveSession
 ) : ViewModel() {
     private val mutableUi = MutableStateFlow(RemoteUiState())
     val ui: StateFlow<RemoteUiState> = mutableUi.asStateFlow()
@@ -129,7 +130,10 @@ class RemoteViewModel @Inject constructor(
         if (current?.id == tv.id) {
             sessionJob?.cancel()
             gateway.cancelPairing()
-            connection?.let { c -> viewModelScope.launch { c.disconnect() } }
+            connection?.let { c ->
+                session.clear(c)
+                viewModelScope.launch { c.disconnect() }
+            }
             connection = null
             current = null
             mutableUi.update {
@@ -231,6 +235,7 @@ class RemoteViewModel @Inject constructor(
     override fun onCleared() {
         gateway.cancelPairing()
         val c = connection ?: return
+        session.clear(c)
         // viewModelScope is already cancelled here; the close must still run.
         CoroutineScope(Dispatchers.IO + NonCancellable).launch { c.disconnect() }
     }
@@ -254,7 +259,10 @@ class RemoteViewModel @Inject constructor(
         sessionJob?.cancel()
         gateway.cancelPairing()
         // Its own job, not the session job: a quick switch to a third TV must not cancel this close.
-        previous?.let { p -> viewModelScope.launch { p.disconnect() } }
+        previous?.let { p ->
+            session.clear(p)
+            viewModelScope.launch { p.disconnect() }
+        }
         // Keys still queued were meant for the old TV.
         do {
             val drained = keys.tryReceive().isSuccess
@@ -276,6 +284,8 @@ class RemoteViewModel @Inject constructor(
             launch {
                 c.state.collect { s ->
                     if (s == ConnectionState.Connected) backoff.reset()
+                    // Lets the widget and tile reuse this session (F9) only while it is up.
+                    if (s == ConnectionState.Connected) session.publish(tv.id, c) else session.clear(c)
                     // Still reconnecting while a retry is pending or running; any other outcome ends it.
                     val retrying = s == ConnectionState.Connecting || (s is ConnectionState.Error && s.reason in RETRY)
                     mutableUi.update { it.copy(connection = s, reconnecting = it.reconnecting && retrying) }

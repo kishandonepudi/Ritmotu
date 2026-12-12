@@ -1,14 +1,16 @@
 package com.ritmotu.app.quick
 
+import com.ritmotu.app.remote.ActiveSession
 import com.ritmotu.app.remote.SavedTv
 import com.ritmotu.app.remote.SavedTvStore
 import com.ritmotu.app.remote.TvGateway
+import com.ritmotu.core.data.connection.ConnectionError
 import com.ritmotu.core.data.connection.ConnectionState
 import com.ritmotu.core.data.connection.RemoteKey
 import com.ritmotu.core.data.connection.TvConnection
-import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -27,19 +29,20 @@ enum class QuickResult { SENT, NO_TV, NEEDS_PAIRING, FAILED }
 /**
  * Sends single keys to the last-used TV for the widget and the tile (F9), without opening the app.
  *
- * It owns its own short-lived [TvConnection], separate from the remote screen's session. Each press connects if
- * needed and sends; the connection is closed [lingerMs] after the last press. Nothing runs in the background after.
+ * If the remote screen is connected to that TV, the key goes through its [ActiveSession]. Otherwise this opens its
+ * own short-lived [TvConnection], closed [lingerMs] after the last press. Nothing runs in the background after.
  */
 @Singleton
 class QuickKeySender internal constructor(
     private val gateway: TvGateway,
     private val store: SavedTvStore,
+    private val session: ActiveSession,
     private val scope: CoroutineScope,
     private val lingerMs: Long
 ) {
     @Inject
-    constructor(gateway: TvGateway, store: SavedTvStore) :
-        this(gateway, store, CoroutineScope(SupervisorJob() + Dispatchers.IO), LINGER_MS)
+    constructor(gateway: TvGateway, store: SavedTvStore, session: ActiveSession) :
+        this(gateway, store, session, CoroutineScope(SupervisorJob() + Dispatchers.IO), LINGER_MS)
 
     private val lock = Mutex()
     private var tvId: String? = null
@@ -56,26 +59,38 @@ class QuickKeySender internal constructor(
         }
     }
 
-    /** Presses [key] on the last-used TV. Never throws for a TV that is off, gone or unpaired. */
-    suspend fun send(key: RemoteKey): QuickResult = lock.withLock {
-        val tv = store.last() ?: return@withLock QuickResult.NO_TV
+    /** Presses [key] on the last-used TV within [PRESS_TIMEOUT_MS], queue time included. Never throws. */
+    suspend fun send(key: RemoteKey): QuickResult =
+        withTimeoutOrNull(PRESS_TIMEOUT_MS) { lock.withLock { sendLocked(key) } } ?: QuickResult.FAILED
+
+    // A widget or tile press must never crash the process, whatever the protocol or Keystore throws.
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun sendLocked(key: RemoteKey): QuickResult {
         closer?.cancel()
-        val result = withTimeoutOrNull(PRESS_TIMEOUT_MS) { pressOn(tv, key) } ?: QuickResult.FAILED
-        if (result == QuickResult.SENT) {
-            closer = scope.launch {
-                delay(lingerMs)
-                lock.withLock { closeLocked() }
-            }
-        } else {
-            closeLocked()
+        var result = QuickResult.FAILED
+        try {
+            result = pressLocked(key)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (expected: Exception) {
+            result = QuickResult.FAILED
+        } finally {
+            if (result == QuickResult.SENT && open != null) scheduleClose() else closeLocked()
         }
-        result
+        return result
     }
 
-    private suspend fun pressOn(tv: SavedTv, key: RemoteKey): QuickResult = try {
+    private suspend fun pressLocked(key: RemoteKey): QuickResult {
+        val tv = store.last() ?: return QuickResult.NO_TV
+        val shared = session.connectionFor(tv.id)
+        shared?.send(key)
+        return if (shared != null) QuickResult.SENT else pressOwn(tv, key)
+    }
+
+    private suspend fun pressOwn(tv: SavedTv, key: RemoteKey): QuickResult {
         val connection = connectionFor(tv)
         if (connection.state.value != ConnectionState.Connected) connection.connect()
-        when (connection.state.value) {
+        return when (val state = connection.state.value) {
             ConnectionState.Connected -> {
                 connection.send(key)
                 QuickResult.SENT
@@ -83,12 +98,19 @@ class QuickKeySender internal constructor(
 
             ConnectionState.PairingRequired -> QuickResult.NEEDS_PAIRING
 
+            // Fire TV: "Allow debugging" not accepted yet.
+            is ConnectionState.Error ->
+                if (state.reason == ConnectionError.ACCESS_DENIED) QuickResult.NEEDS_PAIRING else QuickResult.FAILED
+
             else -> QuickResult.FAILED
         }
-    } catch (expected: IOException) {
-        QuickResult.FAILED
-    } catch (expected: IllegalStateException) {
-        QuickResult.FAILED
+    }
+
+    private fun scheduleClose() {
+        closer = scope.launch {
+            delay(lingerMs)
+            lock.withLock { closeLocked() }
+        }
     }
 
     private suspend fun connectionFor(tv: SavedTv): TvConnection {
