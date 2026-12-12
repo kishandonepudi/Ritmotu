@@ -40,18 +40,29 @@ class ClientIdentity(private val alias: String = DEFAULT_ALIAS) {
         override fun chooseEngineClientAlias(t: Array<out String>?, i: Array<out Principal>?, e: SSLEngine?) = alias
         override fun getClientAliases(t: String?, i: Array<out Principal>?) = arrayOf(alias)
         override fun getCertificateChain(a: String?) = arrayOf(certificate())
-        override fun getPrivateKey(a: String?) = keyStore.getKey(alias, null) as PrivateKey
+
+        // TLS may ask for the key before the chain, so make sure it exists here too (first pairing).
+        override fun getPrivateKey(a: String?): PrivateKey {
+            certificate()
+            return keyStore.getKey(alias, null) as PrivateKey
+        }
+
         override fun getServerAliases(t: String?, i: Array<out Principal>?): Array<String>? = null
         override fun chooseServerAlias(t: String?, i: Array<out Principal>?, s: Socket?): String? = null
     }
 
     private fun generate() {
+        // The v1 key could never be used (it was sign-only); remove it so no orphaned key stays behind.
+        if (alias == DEFAULT_ALIAS && keyStore.containsAlias(LEGACY_ALIAS)) keyStore.deleteEntry(LEGACY_ALIAS)
         val now = System.currentTimeMillis()
-        val spec = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN)
+        // PURPOSE_DECRYPT + no padding: Conscrypt signs RSA-PSS (TLS 1.3, and 1.2 when the TV prefers it) as a
+        // raw RSA private operation. The key stays non-exportable; raw RSA adds no signing power over NONE+PKCS#1.
+        // Single purpose: this key is only our TLS client identity. Never use it to encrypt or decrypt app data.
+        val spec = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN or KeyProperties.PURPOSE_DECRYPT)
             .setKeySize(RSA_BITS)
             .setDigests(KeyProperties.DIGEST_NONE, KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_SHA512)
-            // PKCS#1 per ADR-0004; PSS is also needed because TLS 1.3 signs CertificateVerify with RSA-PSS.
             .setSignaturePaddings(KeyProperties.SIGNATURE_PADDING_RSA_PKCS1, KeyProperties.SIGNATURE_PADDING_RSA_PSS)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
             .setCertificateSubject(X500Principal("CN=ritmotu"))
             .setCertificateSerialNumber(BigInteger(SERIAL_BITS, SecureRandom()))
             .setCertificateNotBefore(Date(now))
@@ -65,7 +76,10 @@ class ClientIdentity(private val alias: String = DEFAULT_ALIAS) {
 
     private companion object {
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
-        const val DEFAULT_ALIAS = "ritmotu_atv_client"
+
+        // v2: the v1 key was sign-only and could never complete a TLS handshake, so no pairing used it.
+        const val DEFAULT_ALIAS = "ritmotu_atv_client_v2"
+        const val LEGACY_ALIAS = "ritmotu_atv_client"
         const val RSA_BITS = 2048
         const val SERIAL_BITS = 64
         const val VALIDITY_DAYS = 3650L
