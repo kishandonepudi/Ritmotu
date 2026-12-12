@@ -39,7 +39,7 @@ Ritmotu talks to your TV directly over your local network. Your keystrokes, type
 
 Good to know
 • Your phone and TV must be on the same Wi-Fi.
-• Some TVs need network debugging turned on first. Ritmotu walks you through it. These connections are not encrypted, so use them only on a home network you trust.
+• Fire TV devices need network debugging turned on first. Ritmotu walks you through it. Fire TV connections are not encrypted, so use them only on a home network you trust.
 • Not every device is supported. If yours isn't, Ritmotu tells you clearly.
 
 Ritmotu by Freetia.
@@ -48,7 +48,8 @@ Ritmotu is an independent app and is not affiliated with, endorsed by, or sponso
 ```
 
 Copy notes:
-- Third-party names appear only in the approved compatibility line and the Legal §1 disclaimer (verbatim). Feature bullets stay brand-neutral.
+- Third-party names appear only in the approved compatibility line, the Legal §1 disclaimer (verbatim) and the plain-text Fire TV encryption warning. The warning must name the device type so Android TV / Google TV users do not read it as applying to their (TLS) connection; it matches the in-app warning (legal-compliance, 2026-12-12). Other feature bullets stay brand-neutral.
+- RELEASE BLOCKER (legal-compliance): the compatibility line claims Android TV / Google TV. It may go live only after QA verifies key sending on a real Android TV / Google TV device and the CHANGELOG known-limit is removed. Otherwise drop "Android TV, Google TV" from the line before submission. See docs/legal/play-submission-checklist.md.
 - Ends with "Ritmotu by Freetia." and the disclaimer (Brand §10).
 - Not claimed: voice, Wake-on-LAN, DIAL, pricing or "every TV". None shipped in 0.2.0.
 - Known limits from the CHANGELOG are reflected honestly: unencrypted network-debugging connections, and unsupported devices.
