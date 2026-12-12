@@ -28,8 +28,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.ritmotu.core.data.connection.ConnectionError
 import com.ritmotu.core.data.connection.ConnectionState
 import com.ritmotu.core.data.connection.RemoteKey
+import com.ritmotu.core.data.connection.TvPlatform
 
 private val DPadSize = 264.dp
 private val OkSize = 104.dp
@@ -79,12 +81,34 @@ fun RemoteScreen(
 }
 
 /** Status line text for a connection state. Never includes an address. */
-fun statusText(tvName: String?, state: ConnectionState): String = when (state) {
+fun statusText(tvName: String?, state: ConnectionState, platform: TvPlatform? = null): String = when (state) {
     ConnectionState.Disconnected -> "● Not connected"
-    ConnectionState.Connecting -> "● Connecting to ${tvName.orEmpty()}…"
+
+    ConnectionState.Connecting ->
+        if (platform == TvPlatform.FIRE_TV) {
+            "● Waiting for ${tvName.orEmpty()}. If the TV asks \"Allow debugging?\", choose Allow."
+        } else {
+            "● Connecting to ${tvName.orEmpty()}…"
+        }
+
     ConnectionState.PairingRequired -> "● Pairing needed"
+
     ConnectionState.Connected -> "● Connected to ${tvName.orEmpty()}"
-    is ConnectionState.Error -> "● Can't reach the TV (${state.reason.name.lowercase().replace('_', ' ')})"
+
+    is ConnectionState.Error -> "● " + errorText(state.reason, platform)
+}
+
+private fun errorText(reason: ConnectionError, platform: TvPlatform?): String = when {
+    platform == TvPlatform.FIRE_TV && reason == ConnectionError.ACCESS_DENIED ->
+        "The TV didn't allow debugging. Retry, then choose Allow on the TV."
+
+    platform == TvPlatform.FIRE_TV && reason == ConnectionError.NOT_SUPPORTED ->
+        "ADB debugging is off. Turn it on in the TV's Developer options, then retry."
+
+    platform == TvPlatform.FIRE_TV && reason == ConnectionError.TIMEOUT ->
+        "No answer from the TV. Check it's on, choose Allow if it asks, then retry."
+
+    else -> "Can't reach the TV (${reason.name.lowercase().replace('_', ' ')})"
 }
 
 @Composable

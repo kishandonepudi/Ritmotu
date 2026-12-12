@@ -141,3 +141,25 @@ private fun pairingErrorText(error: ConnectionError) = when (error) {
     ConnectionError.UNREACHABLE -> "Can't reach the TV. Is it on and on the same Wi-Fi?"
     else -> "Pairing didn't work. Try again."
 }
+
+/** Fire TV guided setup (F4): what to turn on before connecting, plus the required no-encryption warning. */
+@Composable
+fun FireTvSetupDialog(tvName: String, onContinue: () -> Unit, onCancel: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text("Set up $tvName") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("1. On the TV, open Settings > My Fire TV > Developer options.")
+                Text("2. Turn on ADB debugging.")
+                Text("3. Tap Connect here. When the TV asks \"Allow debugging?\", choose Allow.")
+                Text(
+                    "Fire TV connections aren't encrypted. Use only on a home network you trust.",
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = onContinue) { Text("Connect") } },
+        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } }
+    )
+}

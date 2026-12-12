@@ -1,5 +1,6 @@
 package com.ritmotu.app.remote
 
+import com.ritmotu.app.ui.statusText
 import com.ritmotu.core.data.connection.ConnectionError
 import com.ritmotu.core.data.connection.ConnectionState
 import com.ritmotu.core.data.connection.RemoteKey
@@ -134,6 +135,40 @@ class RemoteViewModelTest {
         assertFalse(vm.chooseManual("not-an-ip", TvPlatform.FIRE_TV))
         assertFalse(vm.chooseManual("300.1.1.1", TvPlatform.FIRE_TV))
         assertTrue(vm.chooseManual(" 192.168.1.9 ", TvPlatform.FIRE_TV))
+        vm.confirmFireSetup()
         assertEquals("192.168.1.9", store.saved?.host)
+    }
+
+    @Test fun `Fire TV shows setup steps first and connects only after Connect`() {
+        gateway.paired = true
+        val vm = RemoteViewModel(gateway, store)
+        vm.chooseManual("10.0.0.7", TvPlatform.FIRE_TV)
+        assertEquals("10.0.0.7", vm.ui.value.fireSetup)
+        assertTrue(gateway.connections.isEmpty())
+        assertNull(store.saved)
+        vm.confirmFireSetup()
+        assertNull(vm.ui.value.fireSetup)
+        assertEquals(TvPlatform.FIRE_TV, vm.ui.value.platform)
+        assertEquals(ConnectionState.Connected, vm.ui.value.connection)
+        assertEquals(TvPlatform.FIRE_TV, store.saved?.platform)
+    }
+
+    @Test fun `cancelling Fire TV setup connects nothing`() {
+        val vm = RemoteViewModel(gateway, store)
+        vm.chooseManual("10.0.0.7", TvPlatform.FIRE_TV)
+        vm.cancelFireSetup()
+        vm.confirmFireSetup()
+        assertNull(vm.ui.value.fireSetup)
+        assertTrue(gateway.connections.isEmpty())
+        assertNull(store.saved)
+    }
+
+    @Test fun `Fire TV status tells the user what to do on the TV`() {
+        val denied = ConnectionState.Error(ConnectionError.ACCESS_DENIED)
+        val off = ConnectionState.Error(ConnectionError.NOT_SUPPORTED)
+        assertTrue(statusText("Den", ConnectionState.Connecting, TvPlatform.FIRE_TV).contains("Allow debugging"))
+        assertTrue(statusText("Den", denied, TvPlatform.FIRE_TV).contains("choose Allow"))
+        assertTrue(statusText("Den", off, TvPlatform.FIRE_TV).contains("Developer options"))
+        assertEquals("● Connecting to Den…", statusText("Den", ConnectionState.Connecting, TvPlatform.ANDROID_TV))
     }
 }

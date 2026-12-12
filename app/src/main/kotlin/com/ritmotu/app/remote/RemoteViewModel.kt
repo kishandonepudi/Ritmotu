@@ -32,7 +32,10 @@ data class RemoteUiState(
     val pickerOpen: Boolean = false,
     val scanning: Boolean = false,
     val found: List<DiscoveredTv> = emptyList(),
-    val pairing: PairingUi? = null
+    val pairing: PairingUi? = null,
+    val platform: TvPlatform? = null,
+    /** Name of the Fire TV whose setup steps (F4) are on screen, waiting for the user to continue. */
+    val fireSetup: String? = null
 )
 
 /** Drives the remote screen: pick a TV (F1/F2), pair (F3), send keys (F5), reconnect the last TV (F8). */
@@ -44,6 +47,7 @@ class RemoteViewModel @Inject constructor(private val gateway: TvGateway, privat
     val ui: StateFlow<RemoteUiState> = mutableUi.asStateFlow()
 
     private var current: SavedTv? = null
+    private var pendingFire: SavedTv? = null
     private var connection: TvConnection? = null
     private var sessionJob: Job? = null
     private var scanJob: Job? = null
@@ -79,6 +83,20 @@ class RemoteViewModel @Inject constructor(private val gateway: TvGateway, privat
         if (!IPV4.matches(trimmed)) return false
         choose(trimmed, trimmed, platform)
         return true
+    }
+
+    /** The user read the Fire TV setup steps (F4) and wants to connect. */
+    fun confirmFireSetup() {
+        val tv = pendingFire ?: return
+        pendingFire = null
+        mutableUi.update { it.copy(fireSetup = null) }
+        store.save(tv)
+        open(tv)
+    }
+
+    fun cancelFireSetup() {
+        pendingFire = null
+        mutableUi.update { it.copy(fireSetup = null) }
     }
 
     fun press(key: RemoteKey) {
@@ -129,6 +147,13 @@ class RemoteViewModel @Inject constructor(private val gateway: TvGateway, privat
     private fun choose(name: String, host: String, platform: TvPlatform) {
         closePicker()
         val tv = SavedTv(store.idFor(host, platform), name, host, platform)
+        if (platform == TvPlatform.FIRE_TV) {
+            // ADB debugging must be on first, and the user must see the no-encryption warning (spec).
+            pendingFire = tv
+            mutableUi.update { it.copy(fireSetup = tv.name) }
+            return
+        }
+        cancelFireSetup()
         store.save(tv)
         open(tv)
     }
@@ -146,7 +171,9 @@ class RemoteViewModel @Inject constructor(private val gateway: TvGateway, privat
         current = tv
         val c = gateway.connection(tv)
         connection = c
-        mutableUi.update { it.copy(tvName = tv.name, pairing = null, connection = ConnectionState.Connecting) }
+        mutableUi.update {
+            it.copy(tvName = tv.name, platform = tv.platform, pairing = null, connection = ConnectionState.Connecting)
+        }
         sessionJob = viewModelScope.launch {
             launch {
                 c.state.collect { s ->

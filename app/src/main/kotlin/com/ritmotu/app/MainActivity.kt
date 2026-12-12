@@ -7,6 +7,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.ritmotu.app.remote.RemoteViewModel
+import com.ritmotu.app.ui.FireTvSetupDialog
 import com.ritmotu.app.ui.PairingDialog
 import com.ritmotu.app.ui.RemoteScreen
 import com.ritmotu.app.ui.TvPickerDialog
@@ -26,7 +27,7 @@ class MainActivity : ComponentActivity() {
             RitmotuTheme {
                 val ui by viewModel.ui.collectAsState()
                 RemoteScreen(
-                    status = statusText(ui.tvName, ui.connection),
+                    status = statusText(ui.tvName, ui.connection, ui.platform),
                     showRetry = ui.connection is ConnectionState.Error,
                     onFind = viewModel::openPicker,
                     onRetry = viewModel::reconnect,
@@ -40,6 +41,9 @@ class MainActivity : ComponentActivity() {
                         onManual = viewModel::chooseManual,
                         onDismiss = viewModel::closePicker
                     )
+                }
+                ui.fireSetup?.let {
+                    FireTvSetupDialog(it, viewModel::confirmFireSetup, viewModel::cancelFireSetup)
                 }
                 ui.pairing?.let {
                     PairingDialog(it, viewModel::submitCode, viewModel::retryPairing, viewModel::cancelPairing)
