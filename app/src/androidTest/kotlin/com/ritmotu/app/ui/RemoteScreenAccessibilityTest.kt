@@ -15,12 +15,14 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.ritmotu.app.BuildConfig
 import com.ritmotu.core.data.connection.ConnectionState
 import com.ritmotu.core.ui.theme.RitmotuTheme
 import org.junit.Assert.assertEquals
@@ -89,6 +91,15 @@ class RemoteScreenAccessibilityTest {
         composeRule.onNodeWithTag(STATUS_TAG)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
             .assert(hasContentDescription("Connected to Living room"))
+    }
+
+    @Test
+    fun wordmarkIsReadOnceAndBrandMarkAndVersionStampAreSilent() {
+        setScreen()
+        composeRule.onAllNodesWithText("Ritmotu").assertCountEquals(1)
+        // The tile is decorative (null description) and the version stamp is cleared from semantics.
+        composeRule.onAllNodes(hasContentDescription("Ritmotu", substring = true)).assertCountEquals(0)
+        composeRule.onAllNodesWithText("v${BuildConfig.VERSION_NAME}", substring = true).assertCountEquals(0)
     }
 
     @Test

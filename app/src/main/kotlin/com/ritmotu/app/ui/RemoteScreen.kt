@@ -1,12 +1,14 @@
 package com.ritmotu.app.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -40,6 +44,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import com.ritmotu.app.BuildConfig
+import com.ritmotu.app.R
 import com.ritmotu.core.data.connection.ConnectionError
 import com.ritmotu.core.data.connection.ConnectionState
 import com.ritmotu.core.data.connection.RemoteKey
@@ -51,6 +59,13 @@ private val ArrowSize = 72.dp
 private val KeyWidth = 96.dp
 private val KeyHeight = 56.dp
 private val KeyCorner = 20.dp
+
+// Brand guide §2.2: 30 dp tile, gap 40% of the tile, wordmark tracking -0.5%.
+private val BrandTileSize = 30.dp
+private val BrandTileGap = 12.dp
+private const val WORDMARK_TRACKING_EM = -0.005f
+private val WordmarkTracking = WORDMARK_TRACKING_EM.em
+private const val VERSION_STAMP_ALPHA = 0.45f
 
 /** Test tag of the connection status line. */
 internal const val STATUS_TAG = "status"
@@ -98,6 +113,7 @@ fun RemoteScreen(
                 NavPad(press, touchpad, onTouchpadChange)
                 KeyRows.forEach { KeyRow(it, press) }
             }
+            VersionStamp(Modifier.align(Alignment.BottomEnd))
         }
     }
 }
@@ -154,6 +170,17 @@ private fun errorText(tvName: String?, reason: ConnectionError, platform: TvPlat
     else -> "Can't reach the TV (${reason.name.lowercase().replace('_', ' ')})"
 }
 
+/** Brand guide §7: versionName then versionCode, muted at 45% alpha, hidden from TalkBack. */
+@Composable
+private fun VersionStamp(modifier: Modifier = Modifier) {
+    Text(
+        "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+        modifier.padding(end = 24.dp, bottom = 8.dp).clearAndSetSemantics {},
+        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = VERSION_STAMP_ALPHA),
+        fontSize = 12.sp
+    )
+}
+
 @Composable
 private fun Header(status: String, showRetry: Boolean, onFind: () -> Unit, onRetry: () -> Unit) {
     Row(
@@ -162,7 +189,17 @@ private fun Header(status: String, showRetry: Boolean, onFind: () -> Unit, onRet
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Ritmotu", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // Decorative: TalkBack reads the wordmark next to it.
+                Image(painterResource(R.drawable.ic_brand_mark), null, Modifier.size(BrandTileSize))
+                Spacer(Modifier.width(BrandTileGap))
+                Text(
+                    "Ritmotu",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = WordmarkTracking
+                )
+            }
             Text(
                 status,
                 // Polite live region: TalkBack reads each connection change, without the decorative dot.
