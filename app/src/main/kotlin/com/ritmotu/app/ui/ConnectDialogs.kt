@@ -2,6 +2,7 @@ package com.ritmotu.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -12,8 +13,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +30,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.ritmotu.app.remote.PairingUi
 import com.ritmotu.core.data.connection.ConnectionError
+import com.ritmotu.core.ui.component.RitmotuButton
 
 private const val CODE_LENGTH = 6
 
@@ -43,7 +45,7 @@ fun PairingDialog(pairing: PairingUi, onSubmit: (String) -> Unit, onRetry: () ->
         onDismissRequest = onCancel,
         title = { Text("Pair with your TV") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            DialogBody {
                 when {
                     pairing.awaitingCode -> {
                         Text("Type the code shown on your TV.")
@@ -79,12 +81,12 @@ fun PairingDialog(pairing: PairingUi, onSubmit: (String) -> Unit, onRetry: () ->
         confirmButton = {
             when {
                 pairing.awaitingCode ->
-                    TextButton(onClick = { onSubmit(code) }, enabled = code.length == CODE_LENGTH) { Text("Pair") }
+                    RitmotuButton("Pair", { onSubmit(code) }, primary = true, enabled = code.length == CODE_LENGTH)
 
-                pairing.error != null -> TextButton(onClick = onRetry) { Text("Try again") }
+                pairing.error != null -> RitmotuButton("Try again", onRetry, primary = true)
             }
         },
-        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } }
+        dismissButton = { RitmotuButton("Cancel", onCancel) }
     )
 }
 
@@ -102,7 +104,7 @@ fun FireTvSetupDialog(tvName: String, onContinue: () -> Unit, onCancel: () -> Un
         onDismissRequest = onCancel,
         title = { Text("Set up $tvName") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            DialogBody {
                 Text("1. On the TV, open Settings > My Fire TV > Developer options.")
                 Text("2. Turn on ADB debugging.")
                 Text("3. Tap Connect here. When the TV asks \"Allow debugging?\", choose Allow.")
@@ -112,8 +114,8 @@ fun FireTvSetupDialog(tvName: String, onContinue: () -> Unit, onCancel: () -> Un
                 )
             }
         },
-        confirmButton = { TextButton(onClick = onContinue) { Text("Connect") } },
-        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } }
+        confirmButton = { RitmotuButton("Connect", onContinue, primary = true) },
+        dismissButton = { RitmotuButton("Cancel", onCancel) }
     )
 }
 
@@ -125,7 +127,7 @@ fun KeyboardDialog(onSend: (String) -> Unit, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text("Type on the TV") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            DialogBody {
                 Text("Select a text field on the TV first, such as search.")
                 Text("Fire TV accepts plain letters and numbers best.")
                 OutlinedTextField(
@@ -140,8 +142,20 @@ fun KeyboardDialog(onSend: (String) -> Unit, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSend(text) }, enabled = text.isNotBlank()) { Text("Send") }
+            RitmotuButton("Send", { onSend(text) }, primary = true, enabled = text.isNotBlank())
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+        dismissButton = { RitmotuButton("Close", onDismiss) }
     )
+}
+
+/** Dialog text at body size; scrolls when a large font makes it taller than the screen. */
+@Composable
+private fun DialogBody(content: @Composable ColumnScope.() -> Unit) {
+    ProvideTextStyle(MaterialTheme.typography.bodyLarge) {
+        Column(
+            Modifier.verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = content
+        )
+    }
 }

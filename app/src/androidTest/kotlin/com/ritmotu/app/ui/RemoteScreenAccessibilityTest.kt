@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -27,6 +28,7 @@ import com.ritmotu.core.data.connection.ConnectionState
 import com.ritmotu.core.ui.theme.RitmotuTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,6 +37,12 @@ import org.junit.runner.RunWith
 class RemoteScreenAccessibilityTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Before
+    fun checkAccessibility() {
+        // Fails on low contrast or small touch targets in anything the test touches.
+        composeRule.enableAccessibilityChecks()
+    }
 
     /** Choices passed to onTouchpadChange, in order (the screen persists them through it). */
     private val touchpadChoices = mutableListOf<Boolean>()
