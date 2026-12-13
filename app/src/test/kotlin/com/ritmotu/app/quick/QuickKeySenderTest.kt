@@ -86,6 +86,10 @@ class QuickKeySenderTest {
             this.tv = tv
         }
 
+        override fun rename(id: String, nickname: String?) {
+            tv = tv?.let { if (it.id == id) it.copy(nickname = nickname) else it }
+        }
+
         override fun remove(id: String) {
             tv = null
         }

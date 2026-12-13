@@ -1,6 +1,7 @@
 package com.ritmotu.app.remote
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.ritmotu.core.data.connection.TvPlatform
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -10,17 +11,12 @@ import javax.inject.Singleton
 
 /** [SavedTvStore] in private prefs (excluded from backup by `data_extraction_rules.xml`). */
 @Singleton
-class PrefsSavedTvStore @Inject constructor(@ApplicationContext context: Context) : SavedTvStore {
-    private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-
-    init {
-        // The single-TV store before F8 used this file; drop it so a forgotten TV leaves nothing behind.
-        context.deleteSharedPreferences(LEGACY_PREFS)
-    }
+class PrefsSavedTvStore internal constructor(private val prefs: SharedPreferences) : SavedTvStore {
+    @Inject constructor(@ApplicationContext context: Context) : this(open(context))
 
     @Synchronized
     override fun all(): List<SavedTv> =
-        prefs.getStringSet(KEY_IDS, emptySet()).orEmpty().mapNotNull(::read).sortedBy { it.name.lowercase() }
+        prefs.getStringSet(KEY_IDS, emptySet()).orEmpty().mapNotNull(::read).sortedBy { it.label.lowercase() }
 
     @Synchronized
     override fun last(): SavedTv? = prefs.getString(KEY_LAST, null)?.let(::read)
@@ -42,11 +38,20 @@ class PrefsSavedTvStore @Inject constructor(@ApplicationContext context: Context
     }
 
     @Synchronized
+    override fun rename(id: String, nickname: String?) {
+        if (id !in prefs.getStringSet(KEY_IDS, emptySet()).orEmpty()) return
+        prefs.edit {
+            if (nickname == null) remove(key(id, NICKNAME)) else putString(key(id, NICKNAME), nickname)
+        }
+    }
+
+    @Synchronized
     override fun remove(id: String) {
         val ids = prefs.getStringSet(KEY_IDS, emptySet()).orEmpty() - id
         prefs.edit {
             putStringSet(KEY_IDS, ids)
             remove(key(id, NAME))
+            remove(key(id, NICKNAME))
             remove(key(id, HOST))
             remove(key(id, PLATFORM))
             if (prefs.getString(KEY_LAST, null) == id) remove(KEY_LAST)
@@ -59,13 +64,21 @@ class PrefsSavedTvStore @Inject constructor(@ApplicationContext context: Context
         return if (host == null || platform == null) {
             null
         } else {
-            SavedTv(id, prefs.getString(key(id, NAME), null) ?: host, host, platform)
+            // Entries saved before renaming existed have no nickname key and read as null.
+            val nickname = prefs.getString(key(id, NICKNAME), null)
+            SavedTv(id, prefs.getString(key(id, NAME), null) ?: host, host, platform, nickname)
         }
     }
 
     private fun key(id: String, field: String) = "$id/$field"
 
     private companion object {
+        fun open(context: Context): SharedPreferences {
+            // The single-TV store before F8 used this file; drop it so a forgotten TV leaves nothing behind.
+            context.deleteSharedPreferences(LEGACY_PREFS)
+            return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        }
+
         const val PREFS = "ritmotu_saved_tvs"
         const val LEGACY_PREFS = "ritmotu_saved_tv"
         const val KEY_IDS = "ids"
@@ -73,5 +86,6 @@ class PrefsSavedTvStore @Inject constructor(@ApplicationContext context: Context
         const val NAME = "name"
         const val HOST = "host"
         const val PLATFORM = "platform"
+        const val NICKNAME = "nickname"
     }
 }

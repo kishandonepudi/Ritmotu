@@ -6,8 +6,20 @@ import com.ritmotu.core.data.connection.TvPlatform
 import com.ritmotu.core.discovery.DiscoveredTv
 import kotlinx.coroutines.flow.Flow
 
-/** A TV the user chose. [id] is our own random UUID (ADR-0004); [toString] leaves out [host]. */
-data class SavedTv(val id: String, val name: String, val host: String, val platform: TvPlatform) {
+/**
+ * A TV the user chose. [id] is our own random UUID (ADR-0004); [toString] leaves out [host].
+ * [nickname] is the user's own name for it, if they renamed it on the TV list.
+ */
+data class SavedTv(
+    val id: String,
+    val name: String,
+    val host: String,
+    val platform: TvPlatform,
+    val nickname: String? = null
+) {
+    /** The name to show. */
+    val label: String get() = nickname ?: name
+
     override fun toString(): String = "SavedTv(name=$name, platform=$platform)"
 }
 
@@ -20,8 +32,11 @@ interface SavedTvStore {
     /** Our device ID for this TV: reused if it is already saved, otherwise new. */
     fun idFor(host: String, platform: TvPlatform): String
 
-    /** Adds or updates [tv] and makes it the last one used. */
+    /** Adds or updates [tv] and makes it the last one used. Leaves the nickname alone; see [rename]. */
     fun save(tv: SavedTv)
+
+    /** Sets the user's name for a saved TV; `null` goes back to the name the TV announced. */
+    fun rename(id: String, nickname: String?)
 
     fun remove(id: String)
 }
