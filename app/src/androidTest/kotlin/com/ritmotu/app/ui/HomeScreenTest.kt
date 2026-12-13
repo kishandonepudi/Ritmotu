@@ -1,24 +1,36 @@
 package com.ritmotu.app.ui
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.then
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ritmotu.app.remote.SavedTv
 import com.ritmotu.core.data.connection.TvPlatform
 import com.ritmotu.core.discovery.DiscoveredTv
 import com.ritmotu.core.ui.theme.RitmotuTheme
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,8 +51,26 @@ class HomeScreenTest {
     private val chosenSaved = mutableListOf<SavedTv>()
     private val chosenFound = mutableListOf<DiscoveredTv>()
     private val renamed = mutableListOf<Pair<SavedTv, String>>()
+    private val forgotten = mutableListOf<SavedTv>()
 
-    private fun show(scanning: Boolean = false, connectedId: String? = null) = composeRule.setContent {
+    @Before
+    fun checkAccessibility() {
+        composeRule.enableAccessibilityChecks()
+    }
+
+    private fun show(
+        scanning: Boolean = false,
+        connectedId: String? = null,
+        size: DpSize = DpSize(411.dp, 914.dp),
+        fontScale: Float = 1f
+    ) = composeRule.setContent {
+        DeviceConfigurationOverride(
+            DeviceConfigurationOverride.ForcedSize(size) then DeviceConfigurationOverride.FontScale(fontScale)
+        ) { Home(scanning, connectedId) }
+    }
+
+    @Composable
+    private fun Home(scanning: Boolean, connectedId: String?) {
         RitmotuTheme {
             HomeScreen(
                 scanning = scanning,
@@ -53,7 +83,7 @@ class HomeScreenTest {
                         entry.found?.let { chosenFound += it }
                     },
                     onRename = { tv, name -> renamed += tv to name },
-                    onForget = {},
+                    onForget = { forgotten += it },
                     onManual = { _, _ -> true },
                     onSearchAgain = {},
                     onAbout = {},
@@ -111,5 +141,49 @@ class HomeScreenTest {
         scrollTo("Clear all data")
         composeRule.onNodeWithText("Clear all data").performClick()
         composeRule.onAllNodesWithText("Clear all data?").onFirst().assertIsDisplayed()
+    }
+
+    @Test
+    fun forgetAsksFirstAndKeepCancels() {
+        show()
+        composeRule.onNodeWithText("Forget").performClick()
+        composeRule.onNodeWithText("Keep").performClick()
+        assertEquals(emptyList<SavedTv>(), forgotten)
+        composeRule.onNodeWithText("Forget").performClick()
+        composeRule.onAllNodesWithText("Forget").onLast().performClick()
+        assertEquals(listOf(bedroom), forgotten)
+    }
+
+    private fun assertCardUsable() {
+        scrollTo("192.168.1.22")
+        listOf("Rename", "Forget").forEach {
+            composeRule.onNodeWithText(it).performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        }
+        scrollTo("Clear all data")
+        composeRule.onNodeWithText("Clear all data").assertIsDisplayed()
+    }
+
+    @Test
+    fun smallPhoneAtDoubleFont() {
+        show(size = DpSize(320.dp, 640.dp), fontScale = 2f)
+        assertCardUsable()
+    }
+
+    @Test
+    fun nordCe3Lite() {
+        show(size = DpSize(411.dp, 914.dp))
+        assertCardUsable()
+    }
+
+    @Test
+    fun realmePadPortrait() {
+        show(size = DpSize(686.dp, 1143.dp))
+        assertCardUsable()
+    }
+
+    @Test
+    fun realmePadLandscape() {
+        show(size = DpSize(1143.dp, 686.dp))
+        assertCardUsable()
     }
 }

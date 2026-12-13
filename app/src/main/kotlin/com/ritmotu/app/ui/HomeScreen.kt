@@ -43,7 +43,9 @@ import com.ritmotu.app.remote.SavedTv
 import com.ritmotu.core.data.connection.TvPlatform
 import com.ritmotu.core.discovery.DiscoveredTv
 import com.ritmotu.core.ui.component.RitmotuButton
+import com.ritmotu.core.ui.component.RitmotuButtonRow
 import com.ritmotu.core.ui.component.RitmotuCard
+import com.ritmotu.core.ui.component.RowButton
 
 /** Keeps lines readable on tablets; phones use the full width. */
 private val MaxContentWidth = 560.dp
@@ -73,6 +75,7 @@ fun HomeScreen(
 ) {
     val lists = remember(saved, found, connectedId) { tvLists(saved, found, connectedId) }
     var renamingId by rememberSaveable { mutableStateOf<String?>(null) }
+    var forgettingId by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     val item = Modifier.widthIn(max = MaxContentWidth).fillMaxWidth()
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -85,11 +88,13 @@ fun HomeScreen(
             item(key = "title") { Heading("Choose your TV", item, MaterialTheme.typography.headlineSmall) }
             if (lists.saved.isNotEmpty()) {
                 item(key = "saved-title") { Heading("Your TVs", item) }
-                tvCards(lists.saved, item, actions, onRename = { renamingId = it.id })
+                tvCards(lists.saved, item, actions, onRename = {
+                    renamingId = it.id
+                }, onForget = { forgettingId = it.id })
             }
             item(key = "found-title") { Heading("TVs found on your Wi-Fi", item) }
             item(key = "scan") { ScanStatus(scanning, lists.found.isEmpty(), actions.onSearchAgain, item) }
-            tvCards(lists.found, item, actions, onRename = {})
+            tvCards(lists.found, item, actions, onRename = {}, onForget = {})
             item(key = "manual") { ManualEntry(actions.onManual, item) }
             item(key = "about") { RitmotuButton("About and privacy", actions.onAbout, item) }
             item(key = "clear") { RitmotuButton("Clear all data", { confirmClear = true }, item) }
@@ -105,6 +110,16 @@ fun HomeScreen(
             onCancel = { renamingId = null }
         )
     }
+    saved.firstOrNull { it.id == forgettingId }?.let { tv ->
+        ForgetDialog(
+            name = tv.label,
+            onConfirm = {
+                actions.onForget(tv)
+                forgettingId = null
+            },
+            onCancel = { forgettingId = null }
+        )
+    }
     if (confirmClear) ClearAllDialog(onConfirm = actions.onClearAll, onCancel = { confirmClear = false })
 }
 
@@ -112,9 +127,10 @@ private fun LazyListScope.tvCards(
     entries: List<TvEntry>,
     modifier: Modifier,
     actions: HomeActions,
-    onRename: (SavedTv) -> Unit
+    onRename: (SavedTv) -> Unit,
+    onForget: (SavedTv) -> Unit
 ) {
-    items(entries, key = { it.key }) { entry -> TvCard(entry, modifier, actions, onRename) }
+    items(entries, key = { it.key }) { entry -> TvCard(entry, modifier, actions, onRename, onForget) }
 }
 
 @Composable
@@ -124,7 +140,13 @@ private fun Heading(text: String, modifier: Modifier, style: TextStyle = Materia
 
 /** Name first and large; type, address and status on their own lines, so same-named TVs differ by IP. */
 @Composable
-private fun TvCard(entry: TvEntry, modifier: Modifier, actions: HomeActions, onRename: (SavedTv) -> Unit) {
+private fun TvCard(
+    entry: TvEntry,
+    modifier: Modifier,
+    actions: HomeActions,
+    onRename: (SavedTv) -> Unit,
+    onForget: (SavedTv) -> Unit
+) {
     val saved = entry.saved
     RitmotuCard(
         modifier = modifier,
@@ -136,10 +158,10 @@ private fun TvCard(entry: TvEntry, modifier: Modifier, actions: HomeActions, onR
         Text(entry.ip, style = MaterialTheme.typography.bodyLarge)
         Text(entry.status.text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
         if (saved != null) {
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                RitmotuButton("Rename", { onRename(saved) }, Modifier.weight(1f))
-                RitmotuButton("Forget", { actions.onForget(saved) }, Modifier.weight(1f))
-            }
+            RitmotuButtonRow(
+                listOf(RowButton("Rename", { onRename(saved) }), RowButton("Forget", { onForget(saved) })),
+                Modifier.padding(top = 12.dp)
+            )
         }
     }
 }
@@ -204,7 +226,7 @@ private fun ManualEntry(onManual: (String, TvPlatform) -> Boolean, modifier: Mod
 
 @Composable
 private fun RenameDialog(tv: SavedTv, onSave: (String) -> Unit, onCancel: () -> Unit) {
-    var name by rememberSaveable { mutableStateOf(tv.label.take(MAX_NICKNAME)) }
+    var name by rememberSaveable { mutableStateOf(tv.nickname.orEmpty().take(MAX_NICKNAME)) }
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text("Rename TV") },
@@ -235,5 +257,17 @@ private fun ClearAllDialog(onConfirm: () -> Unit, onCancel: () -> Unit) {
         text = { Text("This removes every saved TV, pairing and key from this phone. Ritmotu will close.") },
         confirmButton = { RitmotuButton("Clear all", onConfirm) },
         dismissButton = { RitmotuButton("Cancel", onCancel, primary = true) }
+    )
+}
+
+/** Forgetting drops the pairing, so the TV asks for a new code next time. Easy to tap by mistake. */
+@Composable
+private fun ForgetDialog(name: String, onConfirm: () -> Unit, onCancel: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text("Forget $name?") },
+        text = { Text("To use this TV again you will need to pair it again with the code on the TV.") },
+        confirmButton = { RitmotuButton("Forget", onConfirm) },
+        dismissButton = { RitmotuButton("Keep", onCancel, primary = true) }
     )
 }

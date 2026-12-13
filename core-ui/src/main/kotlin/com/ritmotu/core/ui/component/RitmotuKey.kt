@@ -72,6 +72,8 @@ fun RitmotuKey(
                 Modifier.clearAndSetSemantics {},
                 style = style.merge(TextStyle(fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)),
                 color = { color },
+                // One word on one line: shrink it rather than split "Key/board" at large font sizes.
+                maxLines = if (' ' in label) 2 else 1,
                 autoSize = TextAutoSize.StepBased(minFontSize = MinKeyLabelSize, maxFontSize = max)
             )
         }

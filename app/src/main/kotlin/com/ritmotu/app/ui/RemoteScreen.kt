@@ -49,6 +49,8 @@ import com.ritmotu.core.data.connection.ConnectionState
 import com.ritmotu.core.data.connection.RemoteKey
 import com.ritmotu.core.data.connection.TvPlatform
 import com.ritmotu.core.ui.component.RitmotuButton
+import com.ritmotu.core.ui.component.RitmotuButtonRow
+import com.ritmotu.core.ui.component.RowButton
 
 private val HeaderButtonsMaxWidth = 560.dp
 
@@ -57,7 +59,6 @@ private val BrandTileSize = 30.dp
 private val BrandTileGap = 12.dp
 private const val WORDMARK_TRACKING_EM = -0.005f
 internal val WordmarkTracking = WORDMARK_TRACKING_EM.em
-private const val VERSION_STAMP_ALPHA = 0.45f
 
 /** Test tag of the connection status line. */
 internal const val STATUS_TAG = "status"
@@ -181,14 +182,14 @@ private fun errorText(tvName: String?, reason: ConnectionError, platform: TvPlat
     else -> "Can't reach the TV (${reason.name.lowercase().replace('_', ' ')})"
 }
 
-/** Brand guide §7: versionName then versionCode, muted at 45% alpha, hidden from TalkBack. */
+/** Brand guide §7: versionName then versionCode in muted text, hidden from TalkBack. */
 @Composable
 internal fun VersionStamp(modifier: Modifier = Modifier) {
     Text(
         "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
         modifier.padding(end = 24.dp, bottom = 8.dp).clearAndSetSemantics {},
-        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = VERSION_STAMP_ALPHA),
-        fontSize = 12.sp
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium
     )
 }
 
@@ -216,14 +217,13 @@ private fun Header(status: String, showRetry: Boolean, onFind: () -> Unit, onRet
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Row(
-            Modifier.widthIn(max = HeaderButtonsMaxWidth).fillMaxWidth().height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(KeyGap)
-        ) {
-            val cell = Modifier.weight(1f).fillMaxHeight()
-            if (showRetry) RitmotuButton("Retry", onRetry, cell, primary = true)
-            RitmotuButton("TVs", onFind, cell)
-            RitmotuButton(stringResource(R.string.about_open), onAbout, cell)
-        }
+        RitmotuButtonRow(
+            listOfNotNull(
+                RowButton("Retry", onRetry, primary = true).takeIf { showRetry },
+                RowButton("TVs", onFind),
+                RowButton(stringResource(R.string.about_open), onAbout)
+            ),
+            Modifier.widthIn(max = HeaderButtonsMaxWidth)
+        )
     }
 }
