@@ -52,8 +52,7 @@ fun RitmotuButton(
 ) {
     val shape = MaterialTheme.shapes.medium
     val scheme = MaterialTheme.colorScheme
-    // Material greys a disabled label to 38% alpha, which is unreadable on white.
-    // Muted text keeps labels like "Searching…" readable.
+    // Material dims a disabled label to 38% alpha, unreadable on white; use muted text instead.
     val border = if (primary && enabled) scheme.primary else scheme.outline
     val padding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
     val label = @Composable {

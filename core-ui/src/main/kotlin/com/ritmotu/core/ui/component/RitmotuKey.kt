@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -24,12 +25,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Smallest a key label may shrink to when a big system font meets a small key. */
+/** Smallest key label at normal font size; at large font scales labels may shrink to 12 dp. */
 val MinKeyLabelSize = 16.sp
+
+private const val KEY_LABEL_FLOOR_DP = 12f
 
 /**
  * A remote-control key: bordered like [RitmotuButton], but the label can be a symbol, so the
- * spoken name is passed separately. The label wraps, and shrinks (never below [MinKeyLabelSize])
+ * spoken name is passed separately. The label wraps, and shrinks
  * only when the key has a fixed size it cannot grow out of.
  *
  * @param label what the key shows, a word or a clear symbol.
@@ -67,6 +70,9 @@ fun RitmotuKey(
         Box(Modifier.padding(horizontal = 6.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
             val color = LocalContentColor.current
             val max = if (style.fontSize.isSp && style.fontSize > MinKeyLabelSize) style.fontSize else MinKeyLabelSize
+            // sp grows with font scale, so at 2x a 16 sp floor is 32 dp and "Keyboard" overflows a
+            // narrow key. A fixed 12 dp floor keeps the word whole at any font scale.
+            val floor = (KEY_LABEL_FLOOR_DP / LocalDensity.current.fontScale).sp
             BasicText(
                 label,
                 Modifier.clearAndSetSemantics {},
@@ -74,7 +80,7 @@ fun RitmotuKey(
                 color = { color },
                 // One word on one line: shrink it rather than split "Key/board" at large font sizes.
                 maxLines = if (' ' in label) 2 else 1,
-                autoSize = TextAutoSize.StepBased(minFontSize = MinKeyLabelSize, maxFontSize = max)
+                autoSize = TextAutoSize.StepBased(minFontSize = floor, maxFontSize = max)
             )
         }
     }
