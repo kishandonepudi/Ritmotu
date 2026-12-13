@@ -42,7 +42,10 @@ data class PairingUi(val awaitingCode: Boolean, val error: ConnectionError? = nu
 
 data class RemoteUiState(
     val tvName: String? = null,
+    /** [SavedTv.id] of the TV in use, so the TV list can mark it. */
+    val currentId: String? = null,
     val connection: ConnectionState = ConnectionState.Disconnected,
+    /** The TV list (home screen) is showing and scanning. */
     val pickerOpen: Boolean = false,
     val scanning: Boolean = false,
     val found: List<DiscoveredTv> = emptyList(),
@@ -120,6 +123,8 @@ class RemoteViewModel @Inject constructor(
     /** A saved TV: already set up, so it connects at once (no Fire TV steps again). */
     fun chooseSaved(tv: SavedTv) {
         closePicker()
+        // Tapping the TV already in use just goes back to the remote; reconnecting would drop the session.
+        if (current?.id == tv.id && mutableUi.value.connection == ConnectionState.Connected) return
         cancelFireSetup()
         store.save(tv)
         open(tv)
@@ -139,6 +144,7 @@ class RemoteViewModel @Inject constructor(
             mutableUi.update {
                 it.copy(
                     tvName = null,
+                    currentId = null,
                     platform = null,
                     pairing = null,
                     reconnecting = false,
@@ -149,6 +155,19 @@ class RemoteViewModel @Inject constructor(
         gateway.forget(tv)
         store.remove(tv.id)
         mutableUi.update { it.copy(saved = store.all()) }
+    }
+
+    /** The user's own name for a saved TV. Blank goes back to the name the TV announced. */
+    fun rename(tv: SavedTv, nickname: String) {
+        val clean = nickname.filterNot(Char::isISOControl).trim().take(MAX_NICKNAME).ifEmpty { null }
+        store.rename(tv.id, clean)
+        val saved = store.all()
+        mutableUi.update {
+            it.copy(
+                saved = saved,
+                tvName = if (current?.id == tv.id) clean ?: tv.name else it.tvName
+            )
+        }
     }
 
     /** Clear all data (F11, D-013). The system wipes app data and closes the app. */
@@ -242,11 +261,13 @@ class RemoteViewModel @Inject constructor(
 
     private fun choose(name: String, host: String, platform: TvPlatform) {
         closePicker()
-        val tv = SavedTv(store.idFor(host, platform), name, host, platform)
+        val id = store.idFor(host, platform)
+        val nickname = store.all().firstOrNull { it.id == id }?.nickname
+        val tv = SavedTv(id, name, host, platform, nickname)
         if (platform == TvPlatform.FIRE_TV) {
             // ADB debugging must be on first, and the user must see the no-encryption warning (spec).
             pendingFire = tv
-            mutableUi.update { it.copy(fireSetup = tv.name) }
+            mutableUi.update { it.copy(fireSetup = tv.label) }
             return
         }
         cancelFireSetup()
@@ -271,9 +292,11 @@ class RemoteViewModel @Inject constructor(
         val c = gateway.connection(tv)
         connection = c
         backoff.reset()
+        val label = labelFor(tv)
         mutableUi.update {
             it.copy(
-                tvName = tv.name,
+                tvName = label,
+                currentId = tv.id,
                 platform = tv.platform,
                 pairing = null,
                 reconnecting = false,
@@ -319,6 +342,9 @@ class RemoteViewModel @Inject constructor(
         if (pausedMidway) canRetry.first { it }
     }
 
+    // A rename since [tv] was read is in the store, not in [tv].
+    private fun labelFor(tv: SavedTv) = store.all().firstOrNull { it.id == tv.id }?.label ?: tv.label
+
     private fun startPairing(tv: SavedTv) {
         mutableUi.update { it.copy(pairing = PairingUi(awaitingCode = false)) }
         viewModelScope.launch {
@@ -337,6 +363,9 @@ class RemoteViewModel @Inject constructor(
 
         /** The shorter of the two protocol limits (both are 500). */
         const val MAX_TEXT = 500
+
+        /** Fits on one line of a TV card at large font sizes. */
+        const val MAX_NICKNAME = 30
 
         /** Transient failures. A pin mismatch (TLS) or a refusal on the TV needs the user, not a retry. */
         val RETRY = setOf(ConnectionError.CONNECTION_LOST, ConnectionError.TIMEOUT, ConnectionError.UNREACHABLE)
