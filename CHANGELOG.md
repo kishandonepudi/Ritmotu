@@ -5,7 +5,24 @@ All notable changes to Ritmotu – TV Remote are recorded in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.2.0] - Unreleased
+## [0.3.0] - Unreleased
+
+Next release, versionCode 3. Notes and checklist: [docs/releases/0.3.0.md](docs/releases/0.3.0.md).
+
+### Changed
+- New light look made for easy reading: dark text, large type, and a border on every button and card.
+- The TV list is now the home screen. Each TV shows its name, type, IP address and status, so two TVs with the same name can be told apart.
+- The remote fits any phone or tablet screen, in portrait or landscape. Buttons stack instead of breaking words when the text size is large.
+- The app icon now shows an R.
+
+### Added
+- Rename a saved TV, for example to "Bedroom TV".
+- Forget asks before removing a TV.
+
+### Fixed
+- Disabled buttons and the version number were pale grey on white and hard to read.
+
+## [0.2.0]
 
 ### Added
 - Find TVs on your Wi-Fi automatically, or enter a TV's IP address by hand (F1, F2).
