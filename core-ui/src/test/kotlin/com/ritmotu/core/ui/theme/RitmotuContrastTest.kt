@@ -2,10 +2,10 @@ package com.ritmotu.core.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import kotlin.math.pow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.pow
 
 // Brand guide §3: text 7:1 (WCAG AAA, for older eyes), button borders 3:1 and 4.5:1 on the main grounds.
 private const val TEXT_MIN = 7.0

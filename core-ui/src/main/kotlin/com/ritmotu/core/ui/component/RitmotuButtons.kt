@@ -39,7 +39,7 @@ fun RitmotuButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     primary: Boolean = false,
-    enabled: Boolean = true,
+    enabled: Boolean = true
 ) {
     val shape = MaterialTheme.shapes.medium
     val padding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
@@ -53,7 +53,7 @@ fun RitmotuButton(
             enabled = enabled,
             shape = shape,
             border = BorderStroke(ControlBorder, MaterialTheme.colorScheme.primary),
-            contentPadding = padding,
+            contentPadding = padding
         ) { label() }
     } else {
         OutlinedButton(
@@ -63,7 +63,7 @@ fun RitmotuButton(
             shape = shape,
             border = BorderStroke(ControlBorder, MaterialTheme.colorScheme.outline),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            contentPadding = padding,
+            contentPadding = padding
         ) { label() }
     }
 }
@@ -81,7 +81,7 @@ fun RitmotuCard(
     modifier: Modifier = Modifier,
     selected: Boolean = false,
     onClick: (() -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit,
+    content: @Composable ColumnScope.() -> Unit
 ) {
     val border = if (selected) {
         BorderStroke(ControlBorder * 2, MaterialTheme.colorScheme.primary)

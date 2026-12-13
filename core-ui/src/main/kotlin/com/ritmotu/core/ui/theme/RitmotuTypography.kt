@@ -15,12 +15,8 @@ internal val bodyFontFamily: FontFamily = FontFamily.SansSerif
 
 private val baseline = Typography()
 
-private fun TextStyle.sized(
-    family: FontFamily,
-    size: TextUnit,
-    lineHeight: TextUnit,
-    weight: FontWeight
-): TextStyle = copy(fontFamily = family, fontSize = size, lineHeight = lineHeight, fontWeight = weight)
+private fun TextStyle.sized(family: FontFamily, size: TextUnit, lineHeight: TextUnit, weight: FontWeight): TextStyle =
+    copy(fontFamily = family, fontSize = size, lineHeight = lineHeight, fontWeight = weight)
 
 /**
  * Material 3 type scale sized for older eyes (brand guide §4): body and labels at 18 sp or more, titles
@@ -31,39 +27,75 @@ internal val ritmotuTypography: Typography = Typography(
     displayMedium = baseline.displayMedium.copy(fontFamily = headingFontFamily),
     displaySmall = baseline.displaySmall.copy(fontFamily = headingFontFamily),
     headlineLarge = baseline.headlineLarge.sized(
-        family = headingFontFamily, size = 34.sp, lineHeight = 44.sp, weight = FontWeight.Bold
+        family = headingFontFamily,
+        size = 34.sp,
+        lineHeight = 44.sp,
+        weight = FontWeight.Bold
     ),
     headlineMedium = baseline.headlineMedium.sized(
-        family = headingFontFamily, size = 30.sp, lineHeight = 40.sp, weight = FontWeight.Bold
+        family = headingFontFamily,
+        size = 30.sp,
+        lineHeight = 40.sp,
+        weight = FontWeight.Bold
     ),
     headlineSmall = baseline.headlineSmall.sized(
-        family = headingFontFamily, size = 28.sp, lineHeight = 36.sp, weight = FontWeight.Bold
+        family = headingFontFamily,
+        size = 28.sp,
+        lineHeight = 36.sp,
+        weight = FontWeight.Bold
     ),
     titleLarge = baseline.titleLarge.sized(
-        family = headingFontFamily, size = 26.sp, lineHeight = 34.sp, weight = FontWeight.Bold
+        family = headingFontFamily,
+        size = 26.sp,
+        lineHeight = 34.sp,
+        weight = FontWeight.Bold
     ),
     titleMedium = baseline.titleMedium.sized(
-        family = headingFontFamily, size = 20.sp, lineHeight = 28.sp, weight = FontWeight.SemiBold
+        family = headingFontFamily,
+        size = 20.sp,
+        lineHeight = 28.sp,
+        weight = FontWeight.SemiBold
     ),
     titleSmall = baseline.titleSmall.sized(
-        family = headingFontFamily, size = 18.sp, lineHeight = 26.sp, weight = FontWeight.SemiBold
+        family = headingFontFamily,
+        size = 18.sp,
+        lineHeight = 26.sp,
+        weight = FontWeight.SemiBold
     ),
     bodyLarge = baseline.bodyLarge.sized(
-        family = bodyFontFamily, size = 20.sp, lineHeight = 30.sp, weight = FontWeight.Normal
+        family = bodyFontFamily,
+        size = 20.sp,
+        lineHeight = 30.sp,
+        weight = FontWeight.Normal
     ),
     bodyMedium = baseline.bodyMedium.sized(
-        family = bodyFontFamily, size = 18.sp, lineHeight = 26.sp, weight = FontWeight.Normal
+        family = bodyFontFamily,
+        size = 18.sp,
+        lineHeight = 26.sp,
+        weight = FontWeight.Normal
     ),
     bodySmall = baseline.bodySmall.sized(
-        family = bodyFontFamily, size = 16.sp, lineHeight = 24.sp, weight = FontWeight.Normal
+        family = bodyFontFamily,
+        size = 16.sp,
+        lineHeight = 24.sp,
+        weight = FontWeight.Normal
     ),
     labelLarge = baseline.labelLarge.sized(
-        family = bodyFontFamily, size = 18.sp, lineHeight = 26.sp, weight = FontWeight.SemiBold
+        family = bodyFontFamily,
+        size = 18.sp,
+        lineHeight = 26.sp,
+        weight = FontWeight.SemiBold
     ),
     labelMedium = baseline.labelMedium.sized(
-        family = bodyFontFamily, size = 16.sp, lineHeight = 22.sp, weight = FontWeight.Medium
+        family = bodyFontFamily,
+        size = 16.sp,
+        lineHeight = 22.sp,
+        weight = FontWeight.Medium
     ),
     labelSmall = baseline.labelSmall.sized(
-        family = bodyFontFamily, size = 14.sp, lineHeight = 20.sp, weight = FontWeight.Medium
+        family = bodyFontFamily,
+        size = 14.sp,
+        lineHeight = 20.sp,
+        weight = FontWeight.Medium
     )
 )
