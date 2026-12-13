@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -15,6 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ritmotu.app.BuildConfig
 import com.ritmotu.core.ui.theme.RitmotuTheme
 import org.junit.Assert.assertNull
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,6 +25,12 @@ import org.junit.runner.RunWith
 class AboutScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Before
+    fun checkAccessibility() {
+        // Fails on low contrast or small touch targets in anything the test touches.
+        composeRule.enableAccessibilityChecks()
+    }
 
     private var page: InfoPage? = InfoPage.ABOUT
 

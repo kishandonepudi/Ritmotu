@@ -6,8 +6,8 @@ import androidx.compose.runtime.Composable
 /**
  * The Ritmotu Material 3 theme. Wrap every screen in it.
  *
- * Dark only, like the Freetia family, whatever the system setting. Dynamic (wallpaper) color is off on
- * purpose: the app always shows the brand palette.
+ * Light only, whatever the system dark-mode setting (D-036): dark text on white and off-white, sized for
+ * older eyes. Dynamic (wallpaper) color is off on purpose, so the checked contrast ratios always hold.
  *
  * @param content the themed UI.
  */

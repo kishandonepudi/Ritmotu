@@ -24,19 +24,20 @@ class RitmotuThemeTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun themeProvidesDarkFreetiaScheme() {
+    fun themeProvidesLightScheme() {
         var scheme: ColorScheme? = null
         composeRule.setContent {
             RitmotuTheme { scheme = MaterialTheme.colorScheme }
         }
         composeRule.waitForIdle()
 
-        assertEquals(RitmotuColors.brandInk, scheme?.background)
-        assertEquals(RitmotuColors.textPrimary, scheme?.onBackground)
-        assertEquals(RitmotuColors.brandBlue, scheme?.primary)
-        // Brand guide §3: labels on brand_blue fills use brand_ink.
-        assertEquals(RitmotuColors.brandInk, scheme?.onPrimary)
-        assertEquals(RitmotuColors.surface, scheme?.surfaceContainerHigh)
+        assertEquals(RitmotuColors.background, scheme?.background)
+        assertEquals(RitmotuColors.brandInk, scheme?.onBackground)
+        assertEquals(RitmotuColors.surface, scheme?.surface)
+        // Brand guide §3: brand_blue is too light for text, so primary is the deeper blue with white labels.
+        assertEquals(RitmotuColors.blueDeep, scheme?.primary)
+        assertEquals(RitmotuColors.surface, scheme?.onPrimary)
+        assertEquals(RitmotuColors.outline, scheme?.outline)
         assertEquals(RitmotuColors.surfaceVariant, scheme?.surfaceVariant)
         assertEquals(RitmotuColors.textMuted, scheme?.onSurfaceVariant)
     }

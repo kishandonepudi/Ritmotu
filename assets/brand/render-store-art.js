@@ -20,10 +20,10 @@ const FONTS = ['700Bold/Roboto_700Bold.ttf', '400Regular/Roboto_400Regular.ttf']
   .map((f) => path.join(deps, 'node_modules/@expo-google-fonts/roboto', f));
 
 const BLUE = '#4C8DFF', VIOLET = '#8B5CF6', INK = '#0B0E14', MUTED = '#9AA3B2';
-const GUIDE_F = 'M40,31 A5,5 0 0 1 45,36 V72 A5,5 0 0 1 35,72 V36 A5,5 0 0 1 40,31 Z M54,31 H57 A5,5 0 0 1 57,41 H54 A5,5 0 0 1 54,31 Z M68,31 A4,5 0 0 1 68,41 A4,5 0 0 1 68,31 Z M54,47 H55 A5,5 0 0 1 55,57 H54 A5,5 0 0 1 54,47 Z M68,47 A5,5 0 0 1 68,57 A5,5 0 0 1 68,47 Z';
+const GLYPH_R = 'M40,36 V72 M40,36 H54 A9,9 0 0 1 54,54 H40 M52,54 L66,72';
 const SQUIRCLE = 'M28,0 H80 A28,28 0 0 1 108,28 V80 A28,28 0 0 1 80,108 H28 A28,28 0 0 1 0,80 V28 A28,28 0 0 1 28,0 Z';
 
-const glyph = `<path fill="#FFFFFF" d="${GUIDE_F}"/>`;
+const glyph = `<path fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="${GLYPH_R}"/>`;
 // ic_brand_mark: squircle tile, glyph scaled 1.35 about (54,54).
 const tile = (id) => `<path fill="url(#${id})" d="${SQUIRCLE}"/>
   <g transform="translate(54 54) scale(1.35) translate(-54 -54)">${glyph}</g>`;

@@ -102,6 +102,11 @@ class RemoteViewModelTest {
             saved = tv
         }
 
+        override fun rename(id: String, nickname: String?) {
+            saved = saved?.let { if (it.id == id) it.copy(nickname = nickname) else it }
+            others.replaceAll { if (it.id == id) it.copy(nickname = nickname) else it }
+        }
+
         override fun remove(id: String) {
             others.removeAll { it.id == id }
             if (saved?.id == id) saved = null
@@ -391,5 +396,32 @@ class RemoteViewModelTest {
         val vm = vm()
         vm.clearAllData()
         assertTrue(gateway.cleared)
+    }
+
+    @Test fun `renaming the current TV shows the new name and survives a reconnect`() {
+        gateway.paired = true
+        val tv = SavedTv("a1", "Bedroom", "10.0.0.5", TvPlatform.ANDROID_TV)
+        store.saved = tv
+        val vm = vm()
+        vm.rename(tv, "  Kids room\n ")
+        assertEquals("Kids room", vm.ui.value.tvName)
+        assertEquals("Kids room", store.all().single().nickname)
+        vm.reconnect()
+        assertEquals("Kids room", vm.ui.value.tvName)
+        vm.rename(tv, " ")
+        assertNull(store.all().single().nickname)
+        assertEquals("Bedroom", vm.ui.value.tvName)
+    }
+
+    @Test fun `tapping the connected TV on the list goes back without reconnecting`() {
+        gateway.paired = true
+        val tv = SavedTv("a1", "Bedroom", "10.0.0.5", TvPlatform.ANDROID_TV)
+        store.saved = tv
+        val vm = vm()
+        assertEquals("a1", vm.ui.value.currentId)
+        vm.openPicker()
+        vm.chooseSaved(tv)
+        assertFalse(vm.ui.value.pickerOpen)
+        assertEquals(1, gateway.connections.size)
     }
 }

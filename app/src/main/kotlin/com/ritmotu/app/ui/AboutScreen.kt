@@ -15,12 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -32,13 +32,16 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.ritmotu.app.BuildConfig
 import com.ritmotu.app.R
+import com.ritmotu.core.ui.component.RitmotuButton
 
 // Brand guide §2.2 About placement: 48 dp tile, gap 40% of the tile.
 private val AboutTileSize = 48.dp
 private val AboutTileGap = 20.dp
+
+// Lines longer than this get hard to follow, so wide screens centre the text instead of stretching it.
+private val ReadableWidth = 560.dp
 
 /** Pages reached from the remote screen. Null in the caller means the remote itself. */
 enum class InfoPage { ABOUT, PRIVACY, LICENSES }
@@ -79,17 +82,16 @@ fun AboutScreen(onPrivacy: () -> Unit, onLicenses: () -> Unit, onBack: () -> Uni
                     fontWeight = FontWeight.Bold,
                     letterSpacing = WordmarkTracking
                 )
-                Text(stringResource(R.string.about_publisher), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.about_publisher), style = MaterialTheme.typography.bodyLarge)
             }
         }
         Text(
             stringResource(R.string.about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
-            fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = MaterialTheme.typography.bodyMedium
         )
-        Text(stringResource(R.string.about_disclaimer), style = MaterialTheme.typography.bodyMedium)
-        TextButton(onClick = onPrivacy) { Text(stringResource(R.string.about_privacy)) }
-        TextButton(onClick = onLicenses) { Text(stringResource(R.string.about_licenses)) }
+        Text(stringResource(R.string.about_disclaimer), style = MaterialTheme.typography.bodyLarge)
+        RitmotuButton(stringResource(R.string.about_privacy), onPrivacy, Modifier.fillMaxWidth())
+        RitmotuButton(stringResource(R.string.about_licenses), onLicenses, Modifier.fillMaxWidth())
     }
 }
 
@@ -110,7 +112,7 @@ fun DocumentScreen(title: String, assetName: String, onBack: () -> Unit) {
                     fontWeight = FontWeight.Bold
                 )
             } else {
-                Text(line.text, style = MaterialTheme.typography.bodyMedium)
+                Text(line.text, style = MaterialTheme.typography.bodyLarge)
             }
         }
     }
@@ -120,26 +122,32 @@ fun DocumentScreen(title: String, assetName: String, onBack: () -> Unit) {
 private fun InfoScaffold(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(Modifier.fillMaxSize().systemBarsPadding()) {
+            // Scrolls across the full width; the text itself stops at a readable line length on tablets.
             Column(
                 Modifier
                     .verticalScroll(rememberScrollState())
                     .fillMaxWidth()
                     // The bottom pad clears the version stamp drawn in the corner.
                     .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = onBack) { Text(stringResource(R.string.about_back)) }
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        title,
-                        Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
+                Column(
+                    Modifier.widthIn(max = ReadableWidth).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RitmotuButton(stringResource(R.string.about_back), onBack)
+                        Spacer(Modifier.width(16.dp))
+                        Text(
+                            title,
+                            Modifier.weight(1f).semantics { heading() },
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    content()
                 }
-                Spacer(Modifier.height(4.dp))
-                content()
             }
             VersionStamp(Modifier.align(Alignment.BottomEnd))
         }

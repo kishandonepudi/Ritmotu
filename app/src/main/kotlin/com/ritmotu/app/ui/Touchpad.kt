@@ -3,14 +3,16 @@ package com.ritmotu.app.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -26,8 +28,14 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ritmotu.core.data.connection.RemoteKey
+import com.ritmotu.core.ui.component.ControlBorder
+import com.ritmotu.core.ui.component.MinKeyLabelSize
+import com.ritmotu.core.ui.component.RitmotuButton
 import kotlin.math.abs
 
 /** Shortest finger travel that counts as a swipe; anything shorter is a tap. */
@@ -88,13 +96,18 @@ fun Touchpad(press: (RemoteKey) -> Unit, modifier: Modifier = Modifier) {
             },
         shape = RoundedCornerShape(TouchpadCorner),
         color = MaterialTheme.colorScheme.surfaceVariant,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(ControlBorder, MaterialTheme.colorScheme.outline)
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                "Swipe to move · Tap for OK",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+        Box(Modifier.padding(16.dp), contentAlignment = Alignment.Center) {
+            val color = MaterialTheme.colorScheme.onSurface
+            val style = MaterialTheme.typography.bodyLarge.merge(TextStyle(textAlign = TextAlign.Center))
+            val max = if (style.fontSize.isSp && style.fontSize > MinKeyLabelSize) style.fontSize else MinKeyLabelSize
+            // Shrinks on a small pad with a big font rather than spilling past the border.
+            BasicText(
+                "Swipe to move. Tap for OK.",
+                style = style,
+                color = { color },
+                autoSize = TextAutoSize.StepBased(minFontSize = MinKeyLabelSize, maxFontSize = max)
             )
         }
     }
@@ -102,19 +115,28 @@ fun Touchpad(press: (RemoteKey) -> Unit, modifier: Modifier = Modifier) {
 
 /** D-pad or touchpad, with a toggle; both send the same keys. The caller owns and persists [touchpad]. */
 @Composable
-internal fun NavPad(press: (RemoteKey) -> Unit, touchpad: Boolean, onTouchpadChange: (Boolean) -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+internal fun NavPad(
+    press: (RemoteKey) -> Unit,
+    touchpad: Boolean,
+    onTouchpadChange: (Boolean) -> Unit,
+    padSize: Dp,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         if (touchpad) {
-            Touchpad(press, Modifier.size(DPadSize).testTag(TOUCHPAD_TAG))
+            Touchpad(press, Modifier.size(padSize).testTag(TOUCHPAD_TAG))
         } else {
-            DPad(press)
+            DPad(press, padSize)
         }
-        TextButton(
+        RitmotuButton(
+            if (touchpad) "Use D-pad" else "Use touchpad",
             onClick = { onTouchpadChange(!touchpad) },
             modifier = Modifier.semantics { stateDescription = if (touchpad) "Touchpad on" else "D-pad on" }
-        ) {
-            Text(if (touchpad) "Use D-pad" else "Use touchpad")
-        }
+        )
     }
 }
 
