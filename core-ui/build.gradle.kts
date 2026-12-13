@@ -12,6 +12,8 @@ dependencies {
     api(libs.androidx.compose.ui)
     api(libs.androidx.compose.material3)
 
+    testImplementation(libs.junit)
+
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
