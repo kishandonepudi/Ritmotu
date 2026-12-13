@@ -155,10 +155,12 @@ class HomeScreenTest {
     }
 
     private fun assertCardUsable() {
-        scrollTo("192.168.1.22")
+        scrollTo("Bedroom")
         listOf("Rename", "Forget").forEach {
             composeRule.onNodeWithText(it).performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         }
+        scrollTo("IP address 192.168.1.22")
+        composeRule.onNodeWithText("IP address 192.168.1.22").assertIsDisplayed()
         scrollTo("Clear all data")
         composeRule.onNodeWithText("Clear all data").assertIsDisplayed()
     }

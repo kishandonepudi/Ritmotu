@@ -25,7 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Smallest key label at normal font size; at large font scales labels may shrink to 12 dp. */
+/** Default key label size; labels shrink below it only when the word would not fit, never under 12 dp. */
 val MinKeyLabelSize = 16.sp
 
 private const val KEY_LABEL_FLOOR_DP = 12f
