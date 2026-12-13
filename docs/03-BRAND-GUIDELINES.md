@@ -11,7 +11,7 @@ Ritmotu is a **sub-brand of Freetia**. This guide adapts the company kit (`Freet
 
 ## 2. Logo
 ### 2.1 Assets
-Ritmotu uses the Freetia tile unchanged: the white **"Guide F"** glyph on the `brand_blue → brand_violet` gradient (top-left to bottom-right). No Ritmotu-specific glyph exists or may be drawn (kit §2.2, sub-brands).
+Ritmotu uses the Freetia tile, the `brand_blue → brand_violet` gradient (top-left to bottom-right), with its own white **"R"** glyph: rounded 10-unit strokes, the same weight as the Freetia "Guide F" (D-037, owner decision, overrides kit §2.2 for this app).
 
 | Asset | Source | Use |
 |---|---|---|
@@ -31,7 +31,7 @@ Glyph path (copy, never redraw): `M40,31 A5,5 0 0 1 45,36 V72 A5,5 0 0 1 35,72 V
 
 - **Wordmark:** "Ritmotu", system sans Bold, letter-spacing −0.5%, `brand_ink`. Gap to the tile = 40% of tile width (12 dp at 30 dp). The wordmark sits next to the tile, never inside it.
 - **Clear space:** at least 25% of tile width on all sides (8 dp at 30 dp). **Minimum size:** 24 dp in-app.
-- **Never:** recolour the glyph (white only, or `brand_ink` on light store backgrounds); outline, rotate, stretch or shadow it; put text inside the tile; redraw it by hand; add a remote, Wi-Fi arcs or a TV to it; use the retired coral "R" mark anywhere.
+- **Never:** recolour the glyph (white only, or `brand_ink` on light store backgrounds); outline, rotate, stretch or shadow it; put text inside the tile; redraw it by hand; add a remote, Wi-Fi arcs or a TV to it; use the retired coral "R" mark or the "Guide F" glyph for this app.
 
 ### 2.3 Trademark clearance (before any store submission)
 - The **Freetia name and tile** are cleared once for the whole family, per kit §2.3: WIPO Global Brand Database, USPTO, IP India and EUIPO TMview; classes 9, 38, 41; result in `FreetiaTV/standards/TRADEMARK_LOG.md`; attorney confirms before filing. Ritmotu reuses that result and does not run its own search for the mark.
