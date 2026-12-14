@@ -151,9 +151,9 @@ fun RitmotuButtonRow(buttons: List<RowButton>, modifier: Modifier = Modifier) {
                 Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(RowGap)
             ) {
-                buttons.forEachIndexed { i, it ->
+                buttons.forEachIndexed { i, button ->
                     val share = Modifier.weight(widths[i].value).fillMaxHeight()
-                    RitmotuButton(it.text, it.onClick, share, it.primary, it.enabled)
+                    RitmotuButton(button.text, button.onClick, share, button.primary, button.enabled)
                 }
             }
         } else {
