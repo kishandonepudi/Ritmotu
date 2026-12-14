@@ -46,7 +46,8 @@ internal fun remoteLayout(width: Dp, height: Dp): RemoteLayout {
 internal data class RemoteBody(val padSize: Dp, val height: Dp)
 
 internal fun remoteBody(twoPane: Boolean, width: Dp, height: Dp): RemoteBody {
-    val rows = MinTouchHeight * KEY_ROWS + KeyGap * (KEY_ROWS - 1)
+    // A dp per row of slack, so rounding to whole pixels never leaves a key just under 64 dp.
+    val rows = (MinTouchHeight + 1.dp) * KEY_ROWS + KeyGap * (KEY_ROWS - 1)
     return if (twoPane) {
         val pane = (width - PaneGap) / 2
         val pad = min(min(pane, height), MaxWidePad).coerceAtLeast(MinPad)

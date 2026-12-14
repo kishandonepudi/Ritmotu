@@ -93,7 +93,12 @@ class HomeScreenTest {
         }
     }
 
-    private fun scrollTo(text: String) = composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(text))
+    // The Home buttons are fixed on screen except with a huge font, when they sit at the end of the list.
+    private fun scrollTo(text: String) {
+        if (composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isEmpty()) {
+            composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(text))
+        }
+    }
 
     @Test
     fun sameNamedTvsAreToldApartByAddressAndType() {

@@ -215,11 +215,14 @@ private fun Header(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
-                Wordmark()
-                VersionStamp()
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Wordmark()
+                    Spacer(Modifier.width(16.dp))
+                    VersionStamp()
+                }
+                StatusLine(status)
             }
-            StatusLine(status, Modifier.weight(1f))
             RitmotuButtonRow(buttons, Modifier.weight(1f).widthIn(max = HeaderButtonsMaxWidth))
         }
     } else {
