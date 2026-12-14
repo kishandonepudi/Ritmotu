@@ -62,7 +62,8 @@ class AtvTvConnection internal constructor(
 
     @Volatile private var socket: Socket? = null
 
-    @Volatile private var ime = ImeCounters(0, 0)
+    // Null until the TV opens a keyboard session in this connection; until then text goes as key presses.
+    @Volatile private var ime: ImeCounters? = null
 
     override suspend fun connect() = connectMutex.withLock {
         if (mutableState.value == ConnectionState.Connected) return@withLock
@@ -82,12 +83,18 @@ class AtvTvConnection internal constructor(
     /** @throws IllegalArgumentException if [s] is longer than [ControlMessages.MAX_TEXT]. */
     override suspend fun sendText(s: String) {
         val counters = ime
-        write(ControlMessages.text(s, counters.ime, counters.field))
+        val keys = if (counters == null) ControlMessages.textAsKeys(s) else null
+        if (keys != null) {
+            keys.forEach { write(it) }
+        } else {
+            write(ControlMessages.text(s, counters?.ime ?: 0, counters?.field ?: 0))
+        }
     }
 
     override suspend fun disconnect() = drop(ConnectionState.Disconnected)
 
     private suspend fun openSession(): ConnectionState {
+        ime = null
         val pin = runCatching { pins.pin(deviceId) }.getOrNull() ?: return ConnectionState.PairingRequired
         var attached: Socket? = null
         return try {
@@ -161,6 +168,13 @@ class AtvTvConnection internal constructor(
 
                     frame.hasImeBatchEdit() ->
                         ime = ImeCounters(frame.imeBatchEdit.imeCounter, frame.imeBatchEdit.fieldCounter)
+
+                    // A newly focused field brings its own counter; the IME counter only comes with a batch edit.
+                    frame.hasImeKeyInject() ->
+                        ime = ImeCounters(ime?.ime ?: 0, frame.imeKeyInject.textFieldStatus.counterField)
+
+                    frame.hasImeShowRequest() ->
+                        ime = ImeCounters(ime?.ime ?: 0, frame.imeShowRequest.textFieldStatus.counterField)
 
                     // `started` carries the TV's power state; the session is ready either way.
                     frame.hasStart() -> started.complete(Unit)

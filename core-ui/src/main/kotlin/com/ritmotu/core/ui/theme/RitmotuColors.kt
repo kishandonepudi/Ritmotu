@@ -1,6 +1,7 @@
 package com.ritmotu.core.ui.theme
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
@@ -113,7 +114,7 @@ object RitmotuColors {
  * background, 4.3 on surface_variant.
  */
 
-/** The only scheme: light, for older eyes. Off-white background, white cards, ink text, deep-blue primary. */
+/** The Light look: off-white background, white cards, ink text, deep-blue primary. */
 internal val ritmotuColorScheme: ColorScheme = lightColorScheme(
     primary = RitmotuColors.blueDeep,
     onPrimary = RitmotuColors.surface,
@@ -165,3 +166,115 @@ internal val ritmotuColorScheme: ColorScheme = lightColorScheme(
     onTertiaryFixed = RitmotuColors.brandInk,
     onTertiaryFixedVariant = RitmotuColors.textMuted
 )
+
+/*
+ * The Colorful look (D-038), the default: deep indigo grounds with amber, lilac and mint accents. The
+ * lightest ground is surface_variant (the keys), so every ink is chosen to clear 7:1 on it.
+ */
+private object Colorful {
+    val background = Color(COLORFUL_BACKGROUND_ARGB)
+    val surface = Color(COLORFUL_SURFACE_ARGB)
+    val surfaceContainer = Color(COLORFUL_SURFACE_CONTAINER_ARGB)
+    val surfaceContainerHigh = Color(COLORFUL_SURFACE_CONTAINER_HIGH_ARGB)
+    val surfaceVariant = Color(COLORFUL_SURFACE_VARIANT_ARGB)
+    val text = Color(COLORFUL_TEXT_ARGB)
+    val textMuted = Color(COLORFUL_TEXT_MUTED_ARGB)
+    val outline = Color(COLORFUL_OUTLINE_ARGB)
+    val outlineVariant = Color(COLORFUL_OUTLINE_VARIANT_ARGB)
+    val amber = Color(COLORFUL_AMBER_ARGB)
+    val amberDim = Color(COLORFUL_AMBER_DIM_ARGB)
+    val amberNight = Color(COLORFUL_AMBER_NIGHT_ARGB)
+    val amberDeep = Color(COLORFUL_AMBER_DEEP_ARGB)
+    val amberPale = Color(COLORFUL_AMBER_PALE_ARGB)
+    val lilac = Color(COLORFUL_LILAC_ARGB)
+    val lilacDim = Color(COLORFUL_LILAC_DIM_ARGB)
+    val lilacNight = Color(COLORFUL_LILAC_NIGHT_ARGB)
+    val lilacDeep = Color(COLORFUL_LILAC_DEEP_ARGB)
+    val lilacPale = Color(COLORFUL_LILAC_PALE_ARGB)
+    val mint = Color(COLORFUL_MINT_ARGB)
+    val mintNight = Color(COLORFUL_MINT_NIGHT_ARGB)
+    val rose = Color(COLORFUL_ROSE_ARGB)
+    val roseNight = Color(COLORFUL_ROSE_NIGHT_ARGB)
+    val roseDeep = Color(COLORFUL_ROSE_DEEP_ARGB)
+    val rosePale = Color(COLORFUL_ROSE_PALE_ARGB)
+    val paper = Color(COLORFUL_PAPER_ARGB)
+}
+
+/** The Colorful look: indigo grounds, white text, amber primary (Power and OK), lilac and mint accents. */
+internal val ritmotuColorfulScheme: ColorScheme = darkColorScheme(
+    primary = Colorful.amber,
+    onPrimary = Colorful.amberNight,
+    primaryContainer = Colorful.amberDeep,
+    onPrimaryContainer = Colorful.amberPale,
+    inversePrimary = Colorful.amberDeep,
+    secondary = Colorful.lilac,
+    onSecondary = Colorful.lilacNight,
+    secondaryContainer = Colorful.lilacDeep,
+    onSecondaryContainer = Colorful.lilacPale,
+    tertiary = Colorful.mint,
+    onTertiary = Colorful.mintNight,
+    tertiaryContainer = Colorful.surfaceVariant,
+    onTertiaryContainer = Colorful.text,
+    background = Colorful.background,
+    onBackground = Colorful.text,
+    surface = Colorful.surface,
+    onSurface = Colorful.text,
+    surfaceVariant = Colorful.surfaceVariant,
+    onSurfaceVariant = Colorful.textMuted,
+    surfaceTint = Colorful.surface,
+    inverseSurface = Colorful.paper,
+    inverseOnSurface = Colorful.background,
+    error = Colorful.rose,
+    onError = Colorful.roseNight,
+    errorContainer = Colorful.roseDeep,
+    onErrorContainer = Colorful.rosePale,
+    outline = Colorful.outline,
+    outlineVariant = Colorful.outlineVariant,
+    scrim = Color.Black,
+    surfaceBright = Colorful.surfaceVariant,
+    surfaceContainer = Colorful.surfaceContainer,
+    surfaceContainerHigh = Colorful.surfaceContainerHigh,
+    surfaceContainerHighest = Colorful.surfaceVariant,
+    surfaceContainerLow = Colorful.surface,
+    surfaceContainerLowest = Colorful.background,
+    surfaceDim = Colorful.background,
+    primaryFixed = Colorful.amber,
+    primaryFixedDim = Colorful.amberDim,
+    onPrimaryFixed = Colorful.amberNight,
+    onPrimaryFixedVariant = Colorful.amberNight,
+    secondaryFixed = Colorful.lilac,
+    secondaryFixedDim = Colorful.lilacDim,
+    onSecondaryFixed = Colorful.lilacNight,
+    onSecondaryFixedVariant = Colorful.lilacNight,
+    tertiaryFixed = Colorful.mint,
+    tertiaryFixedDim = Colorful.mint,
+    onTertiaryFixed = Colorful.mintNight,
+    onTertiaryFixedVariant = Colorful.mintNight
+)
+
+private const val COLORFUL_BACKGROUND_ARGB = 0xFF121A3D
+private const val COLORFUL_SURFACE_ARGB = 0xFF1A2452
+private const val COLORFUL_SURFACE_CONTAINER_ARGB = 0xFF1F2A5E
+private const val COLORFUL_SURFACE_CONTAINER_HIGH_ARGB = 0xFF243166
+private const val COLORFUL_SURFACE_VARIANT_ARGB = 0xFF283573
+private const val COLORFUL_TEXT_ARGB = 0xFFFFFFFF
+private const val COLORFUL_TEXT_MUTED_ARGB = 0xFFDCE3FF
+private const val COLORFUL_OUTLINE_ARGB = 0xFFA8B4EC
+private const val COLORFUL_OUTLINE_VARIANT_ARGB = 0xFF3E4C8C
+private const val COLORFUL_AMBER_ARGB = 0xFFFFD36E
+private const val COLORFUL_AMBER_DIM_ARGB = 0xFFF2C04F
+private const val COLORFUL_AMBER_NIGHT_ARGB = 0xFF2A1F00
+private const val COLORFUL_AMBER_DEEP_ARGB = 0xFF5A4300
+private const val COLORFUL_AMBER_PALE_ARGB = 0xFFFFF0C2
+private const val COLORFUL_LILAC_ARGB = 0xFFDCC8FF
+private const val COLORFUL_LILAC_DIM_ARGB = 0xFFCDB4FF
+private const val COLORFUL_LILAC_NIGHT_ARGB = 0xFF2A0B5C
+private const val COLORFUL_LILAC_DEEP_ARGB = 0xFF3F2585
+private const val COLORFUL_LILAC_PALE_ARGB = 0xFFF0E6FF
+private const val COLORFUL_MINT_ARGB = 0xFF7FF0D2
+private const val COLORFUL_MINT_NIGHT_ARGB = 0xFF00382C
+private const val COLORFUL_ROSE_ARGB = 0xFFFFC2BA
+private const val COLORFUL_ROSE_NIGHT_ARGB = 0xFF5C0A0F
+private const val COLORFUL_ROSE_DEEP_ARGB = 0xFF6E1A1F
+private const val COLORFUL_ROSE_PALE_ARGB = 0xFFFFE1DC
+private const val COLORFUL_PAPER_ARGB = 0xFFEEF1FF

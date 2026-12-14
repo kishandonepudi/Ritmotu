@@ -56,7 +56,7 @@ Copy notes:
 
 ## 4. What's new in 0.2.0 — 372 / 500 (366 text + 6 newlines)
 
-> Next release: 0.3.0 (versionCode 3). Its text is in [docs/releases/0.3.0.md](../releases/0.3.0.md).
+> Next release: 1.0.0 (versionCode 3). Its text is in [docs/releases/1.0.0.md](../releases/1.0.0.md).
 
 ```
 • Find TVs on your Wi-Fi, or enter an IP address.

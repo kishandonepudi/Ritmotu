@@ -113,30 +113,13 @@ fun Touchpad(press: (RemoteKey) -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** D-pad or touchpad, with a toggle; both send the same keys. The caller owns and persists [touchpad]. */
+/** D-pad or touchpad; both send the same keys. The switch is a key in the top row. */
 @Composable
-internal fun NavPad(
-    press: (RemoteKey) -> Unit,
-    touchpad: Boolean,
-    onTouchpadChange: (Boolean) -> Unit,
-    padSize: Dp,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        if (touchpad) {
-            Touchpad(press, Modifier.size(padSize).testTag(TOUCHPAD_TAG))
-        } else {
-            DPad(press, padSize)
-        }
-        RitmotuButton(
-            if (touchpad) "Use D-pad" else "Use touchpad",
-            onClick = { onTouchpadChange(!touchpad) },
-            modifier = Modifier.semantics { stateDescription = if (touchpad) "Touchpad on" else "D-pad on" }
-        )
+internal fun NavPad(press: (RemoteKey) -> Unit, touchpad: Boolean, padSize: Dp) {
+    if (touchpad) {
+        Touchpad(press, Modifier.size(padSize).testTag(TOUCHPAD_TAG))
+    } else {
+        DPad(press, padSize)
     }
 }
 

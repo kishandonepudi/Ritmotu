@@ -39,6 +39,22 @@ class ControlGoldenBytesTest {
         assertEquals(2, edit.getEdits(0).text.end)
     }
 
+    @Test fun `plain text becomes one key press per character`() {
+        val keys = requireNotNull(ControlMessages.textAsKeys("a1 .")).map { it.keyInject.keyCode }
+        // KEYCODE_A, KEYCODE_1, KEYCODE_SPACE, KEYCODE_PERIOD
+        assertEquals(listOf(29, 8, 62, 56), keys)
+    }
+
+    @Test fun `text with capitals or accents has no key form`() {
+        assertEquals(null, ControlMessages.textAsKeys("Abc"))
+        assertEquals(null, ControlMessages.textAsKeys("café"))
+    }
+
+    @Test fun `focus messages from the TV carry the field counter`() {
+        val show = ControlFrame.parseFrom(byteArrayOf(0xB2.toByte(), 0x01, 0x04, 0x12, 0x02, 0x08, 0x05))
+        assertEquals(5, show.imeShowRequest.textFieldStatus.counterField)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun `text over 500 chars is refused`() {
         ControlMessages.text("x".repeat(ControlMessages.MAX_TEXT + 1), 0, 0)

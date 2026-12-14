@@ -10,7 +10,8 @@ class ConnectionContractTest {
     fun `RemoteKey is exactly the F5 key list`() {
         val f5 = listOf(
             "UP", "DOWN", "LEFT", "RIGHT", "OK", "BACK", "HOME", "MENU",
-            "VOL_UP", "VOL_DOWN", "MUTE", "POWER", "PLAY_PAUSE", "REWIND", "FAST_FORWARD"
+            "VOL_UP", "VOL_DOWN", "MUTE", "POWER", "PLAY_PAUSE", "REWIND", "FAST_FORWARD",
+            "ASSISTANT"
         )
         assertEquals(f5, RemoteKey.entries.map { it.name })
     }

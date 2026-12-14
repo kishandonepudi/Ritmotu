@@ -3,14 +3,12 @@ package com.ritmotu.app.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -20,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -29,30 +29,41 @@ import com.ritmotu.core.ui.component.ControlBorder
 import com.ritmotu.core.ui.component.MinTouchHeight
 import com.ritmotu.core.ui.component.RitmotuKey
 
-internal val KeyGap = 12.dp
 private val DPadInset = 4.dp
 
 // Arrow and OK sizes as a share of the pad, so the three keys down the middle never overlap.
 private const val ARROW_SHARE = 0.28f
 private const val OK_SHARE = 0.34f
 
-/** Power, Keyboard and Mute, then [withPad] if given (the phone layout), then the other key rows. */
+/**
+ * Power, Assistant, Keyboard and the pad switch, then [withPad] if given (the phone layout), then the other rows.
+ * Rows share the height the caller gives them, so the keys grow with the screen instead of scrolling.
+ */
 @Composable
-internal fun KeyPanel(
+internal fun ColumnScope.KeyPanel(
     press: (RemoteKey) -> Unit,
     onKeyboard: () -> Unit,
-    keyHeight: Dp,
+    touchpad: Boolean,
+    onTouchpadChange: (Boolean) -> Unit,
     withPad: (@Composable () -> Unit)?
 ) {
     KeyRow {
-        PadKey(PowerKey, press, Modifier.weight(1f).keyCell(keyHeight), primary = true)
-        RitmotuKey("Keyboard", "Keyboard", onKeyboard, Modifier.weight(1f).keyCell(keyHeight))
-        PadKey(MuteKey, press, Modifier.weight(1f).keyCell(keyHeight))
+        PadKey(PowerKey, press, Modifier.weight(1f).fillMaxHeight(), primary = true)
+        PadKey(AssistantKey, press, Modifier.weight(1f).fillMaxHeight())
+        RitmotuKey("Keyboard", "Keyboard", onKeyboard, Modifier.weight(1f).fillMaxHeight())
+        RitmotuKey(
+            if (touchpad) "D-pad" else "Touchpad",
+            if (touchpad) "Use D-pad" else "Use touchpad",
+            { onTouchpadChange(!touchpad) },
+            Modifier.weight(1f).fillMaxHeight().semantics {
+                stateDescription = if (touchpad) "Touchpad on" else "D-pad on"
+            }
+        )
     }
     withPad?.invoke()
     KeyRows.forEach { keys ->
         KeyRow {
-            keys.forEach { PadKey(it, press, Modifier.weight(1f).keyCell(keyHeight)) }
+            keys.forEach { PadKey(it, press, Modifier.weight(1f).fillMaxHeight()) }
         }
     }
 }
@@ -94,20 +105,21 @@ private fun PadKey(
     RitmotuKey(key.label, key.spoken, { press(key.key) }, modifier, primary, shape, style)
 }
 
-/** Keys share the row equally; the row takes the height of its tallest key, so wrapped labels line up. */
+/** Keys share the row equally and the rows share the panel height equally. */
 @Composable
-private fun KeyRow(content: @Composable RowScope.() -> Unit) {
+private fun ColumnScope.KeyRow(content: @Composable RowScope.() -> Unit) {
     Row(
-        Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        Modifier.fillMaxWidth().weight(1f),
         horizontalArrangement = Arrangement.spacedBy(KeyGap),
         content = content
     )
 }
 
-private fun Modifier.keyCell(keyHeight: Dp): Modifier = this.heightIn(min = keyHeight).fillMaxHeight()
-
 private val PowerKey = Key("Power", RemoteKey.POWER)
 private val MuteKey = Key("Mute", RemoteKey.MUTE)
+
+// Search works on every TV and opens the assistant where the TV has one; the phone mic is not used.
+private val AssistantKey = Key("Assistant", RemoteKey.ASSISTANT, "Assistant and search")
 private val UpKey = Key("▲", RemoteKey.UP, "Up")
 private val DownKey = Key("▼", RemoteKey.DOWN, "Down")
 private val LeftKey = Key("◀", RemoteKey.LEFT, "Left")
@@ -117,7 +129,7 @@ private val OkKey = Key("OK", RemoteKey.OK)
 /** Rows below the navigation pad. Symbol keys carry a spoken name for TalkBack. */
 private val KeyRows = listOf(
     listOf(Key("Back", RemoteKey.BACK), Key("Home", RemoteKey.HOME), Key("Menu", RemoteKey.MENU)),
-    listOf(Key("Vol −", RemoteKey.VOL_DOWN, "Volume down"), Key("Vol +", RemoteKey.VOL_UP, "Volume up")),
+    listOf(Key("Vol −", RemoteKey.VOL_DOWN, "Volume down"), MuteKey, Key("Vol +", RemoteKey.VOL_UP, "Volume up")),
     listOf(
         Key("◀◀", RemoteKey.REWIND, "Rewind"),
         Key("▶ ❚❚", RemoteKey.PLAY_PAUSE, "Play or pause"),

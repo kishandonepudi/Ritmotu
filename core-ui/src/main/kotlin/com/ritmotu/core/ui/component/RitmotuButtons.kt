@@ -120,7 +120,12 @@ fun RitmotuCard(
 }
 
 /** One button in a [RitmotuButtonRow]. */
-data class RowButton(val text: String, val onClick: () -> Unit, val primary: Boolean = false)
+data class RowButton(
+    val text: String,
+    val onClick: () -> Unit,
+    val primary: Boolean = false,
+    val enabled: Boolean = true
+)
 
 private val RowGap = 12.dp
 
@@ -130,26 +135,30 @@ private const val CHAR_WIDTH_EM = 0.62f
 private val ButtonChrome = 40.dp
 
 /**
- * Equal-width buttons side by side, or stacked full width when the labels wouldn't fit,
+ * Buttons side by side, each as wide as its label needs plus a share of the rest, or stacked full
+ * width when the labels wouldn't fit,
  * for example at font scale 2 on a 320 dp phone. Stacking beats a label broken mid-word.
  */
 @Composable
 fun RitmotuButtonRow(buttons: List<RowButton>, modifier: Modifier = Modifier) {
     val fontSp = MaterialTheme.typography.titleMedium.fontSize.value
     val scale = LocalDensity.current.fontScale
-    val widest = buttons.maxOf { it.text.length } * fontSp * scale * CHAR_WIDTH_EM
-    val needed = (ButtonChrome + widest.dp) * buttons.size + RowGap * (buttons.size - 1)
+    val widths = buttons.map { ButtonChrome + (it.text.length * fontSp * scale * CHAR_WIDTH_EM).dp }
+    val needed = widths.fold(RowGap * (buttons.size - 1)) { sum, w -> sum + w }
     BoxWithConstraints(modifier.fillMaxWidth()) {
         if (maxWidth >= needed) {
             Row(
                 Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(RowGap)
             ) {
-                buttons.forEach { RitmotuButton(it.text, it.onClick, Modifier.weight(1f).fillMaxHeight(), it.primary) }
+                buttons.forEachIndexed { i, it ->
+                    val share = Modifier.weight(widths[i].value).fillMaxHeight()
+                    RitmotuButton(it.text, it.onClick, share, it.primary, it.enabled)
+                }
             }
         } else {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RowGap)) {
-                buttons.forEach { RitmotuButton(it.text, it.onClick, Modifier.fillMaxWidth(), it.primary) }
+                buttons.forEach { RitmotuButton(it.text, it.onClick, Modifier.fillMaxWidth(), it.primary, it.enabled) }
             }
         }
     }

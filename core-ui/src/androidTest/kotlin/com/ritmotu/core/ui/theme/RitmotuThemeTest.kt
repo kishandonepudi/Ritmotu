@@ -24,10 +24,10 @@ class RitmotuThemeTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun themeProvidesLightScheme() {
+    fun lightLookProvidesLightScheme() {
         var scheme: ColorScheme? = null
         composeRule.setContent {
-            RitmotuTheme { scheme = MaterialTheme.colorScheme }
+            RitmotuTheme(RitmotuLook.LIGHT) { scheme = MaterialTheme.colorScheme }
         }
         composeRule.waitForIdle()
 
@@ -40,6 +40,17 @@ class RitmotuThemeTest {
         assertEquals(RitmotuColors.outline, scheme?.outline)
         assertEquals(RitmotuColors.surfaceVariant, scheme?.surfaceVariant)
         assertEquals(RitmotuColors.textMuted, scheme?.onSurfaceVariant)
+    }
+
+    @Test
+    fun colorfulIsTheDefaultLook() {
+        var scheme: ColorScheme? = null
+        composeRule.setContent {
+            RitmotuTheme { scheme = MaterialTheme.colorScheme }
+        }
+        composeRule.waitForIdle()
+        assertEquals(ritmotuColorfulScheme.background, scheme?.background)
+        assertEquals(ritmotuColorfulScheme.primary, scheme?.primary)
     }
 
     @Test

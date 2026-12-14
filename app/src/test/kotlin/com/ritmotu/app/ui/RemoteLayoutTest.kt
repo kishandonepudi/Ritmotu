@@ -7,46 +7,68 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+// Rough header heights: wordmark, status and a button row on a phone; one row on a wide window.
+private val PhoneHeader = 170.dp
+private val WideHeader = 90.dp
+
 class RemoteLayoutTest {
-    private fun assertPadFits(layout: RemoteLayout, width: Dp) {
-        val panes = if (layout.twoPane) 2 else 1
-        val used = layout.padSize * panes + layout.gutter * 2 + if (layout.twoPane) PaneGap else 0.dp
-        assertTrue("pad ${layout.padSize} too wide for $width", used <= width)
+    private fun body(width: Dp, height: Dp): RemoteBody {
+        val layout = remoteLayout(width, height)
+        val header = if (layout.twoPane) WideHeader else PhoneHeader
+        return remoteBody(layout.twoPane, width - layout.gutter * 2, height - header)
+    }
+
+    private fun assertFits(width: Dp, height: Dp) {
+        val layout = remoteLayout(width, height)
+        val header = if (layout.twoPane) WideHeader else PhoneHeader
+        val body = body(width, height)
+        assertEquals("$width x $height scrolls", height - header, body.height)
+        val content = width - layout.gutter * 2
+        val paneWidth = if (layout.twoPane) (content - PaneGap) / 2 else content
+        assertTrue("pad ${body.padSize} wider than $paneWidth", body.padSize <= paneWidth)
     }
 
     @Test
-    fun nordCe3LitePortraitIsOnePaneAndFitsTheWidth() {
-        val layout = remoteLayout(411.dp, 860.dp)
-        assertFalse(layout.twoPane)
-        assertPadFits(layout, 411.dp)
-        assertTrue(layout.keyHeight >= 64.dp)
+    fun nordCe3LiteFitsWithoutScrolling() {
+        assertFalse(remoteLayout(411.dp, 860.dp).twoPane)
+        assertFits(411.dp, 860.dp)
     }
 
     @Test
-    fun smallPhoneKeepsAPadBigEnoughForThreeKeysDownTheMiddle() {
-        val layout = remoteLayout(320.dp, 520.dp)
-        assertFalse(layout.twoPane)
-        assertEquals(208.dp, layout.padSize)
-        assertPadFits(layout, 320.dp)
+    fun commonPhonesFitWithoutScrolling() {
+        assertFits(360.dp, 740.dp)
+        assertFits(393.dp, 851.dp)
+        assertFits(360.dp, 690.dp)
     }
 
     @Test
-    fun tabletPortraitSplitsIntoTwoPanesWithBiggerKeys() {
-        val layout = remoteLayout(686.dp, 1100.dp)
-        assertTrue(layout.twoPane)
-        assertPadFits(layout, 686.dp)
-        assertTrue(layout.keyHeight > 64.dp)
+    fun tabletsFitWithoutScrollingBothWays() {
+        assertTrue(remoteLayout(686.dp, 1100.dp).twoPane)
+        assertFits(686.dp, 1100.dp)
+        assertFits(1143.dp, 650.dp)
     }
 
     @Test
-    fun phoneLandscapeSplitsIntoTwoPanes() {
-        val layout = remoteLayout(860.dp, 390.dp)
-        assertTrue(layout.twoPane)
-        assertPadFits(layout, 860.dp)
+    fun phoneLandscapeFitsWithoutScrolling() {
+        assertTrue(remoteLayout(860.dp, 390.dp).twoPane)
+        assertFits(860.dp, 390.dp)
     }
 
     @Test
-    fun keysStopGrowingAtTheCap() {
-        assertEquals(96.dp, remoteLayout(1280.dp, 1800.dp).keyHeight)
+    fun padNeverShrinksBelowThreeTouchTargets() {
+        assertEquals(MinPad, body(320.dp, 520.dp).padSize)
+    }
+
+    @Test
+    fun onlyATinyScreenFallsBackToScrolling() {
+        val tiny = body(320.dp, 520.dp)
+        assertTrue(tiny.height > 520.dp - PhoneHeader)
+    }
+
+    @Test
+    fun keysGetMostOfATallPhone() {
+        val b = body(411.dp, 860.dp)
+        val keyHeight = (b.height - b.padSize - KeyGap * KEY_ROWS) / KEY_ROWS
+        assertTrue("keys $keyHeight", keyHeight >= 80.dp)
     }
 }

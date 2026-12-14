@@ -60,6 +60,33 @@ object ControlMessages {
         ).build()
     }
 
+    /**
+     * [text] as one key press per character, for when the TV has not opened a keyboard session and so
+     * would drop an IME edit. Null if any character has no plain key (capitals, accents, most symbols).
+     */
+    fun textAsKeys(text: String): List<ControlFrame>? = text.map { c ->
+        val code = charKeyCode(c) ?: return null
+        ControlFrame.newBuilder().setKeyInject(
+            ControlKeyInject.newBuilder().setKeyCode(code).setDirection(KeyDirection.KEY_DIRECTION_SHORT)
+        ).build()
+    }
+
+    private fun charKeyCode(c: Char): Int? = when (c) {
+        in 'a'..'z' -> KeyEvent.KEYCODE_A + (c - 'a')
+        in '0'..'9' -> KeyEvent.KEYCODE_0 + (c - '0')
+        else -> CHAR_KEY_CODES[c]
+    }
+
+    private val CHAR_KEY_CODES = mapOf(
+        ' ' to KeyEvent.KEYCODE_SPACE,
+        '.' to KeyEvent.KEYCODE_PERIOD,
+        ',' to KeyEvent.KEYCODE_COMMA,
+        '-' to KeyEvent.KEYCODE_MINUS,
+        '/' to KeyEvent.KEYCODE_SLASH,
+        '@' to KeyEvent.KEYCODE_AT,
+        '\'' to KeyEvent.KEYCODE_APOSTROPHE
+    )
+
     /** Android KeyEvent key codes, as the protocol carries them. */
     fun keyCode(key: RemoteKey): Int = KEY_CODES.getValue(key)
 
@@ -78,7 +105,8 @@ object ControlMessages {
         RemoteKey.POWER to KeyEvent.KEYCODE_POWER,
         RemoteKey.PLAY_PAUSE to KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
         RemoteKey.REWIND to KeyEvent.KEYCODE_MEDIA_REWIND,
-        RemoteKey.FAST_FORWARD to KeyEvent.KEYCODE_MEDIA_FAST_FORWARD
+        RemoteKey.FAST_FORWARD to KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
+        RemoteKey.ASSISTANT to KeyEvent.KEYCODE_SEARCH
     )
 
     private const val PACKAGE_NAME = "com.ritmotu.tvremote"

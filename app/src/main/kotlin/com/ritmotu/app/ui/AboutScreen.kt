@@ -51,13 +51,14 @@ enum class InfoPage { ABOUT, PRIVACY, LICENSES }
  * to the remote ([onNavigate] with null).
  */
 @Composable
-fun InfoPages(page: InfoPage, onNavigate: (InfoPage?) -> Unit) {
+fun InfoPages(page: InfoPage, onLook: () -> Unit = {}, onNavigate: (InfoPage?) -> Unit) {
     val back = { onNavigate(if (page == InfoPage.ABOUT) null else InfoPage.ABOUT) }
     BackHandler(onBack = back)
     when (page) {
         InfoPage.ABOUT -> AboutScreen(
             onPrivacy = { onNavigate(InfoPage.PRIVACY) },
             onLicenses = { onNavigate(InfoPage.LICENSES) },
+            onLook = onLook,
             onBack = back
         )
 
@@ -69,7 +70,7 @@ fun InfoPages(page: InfoPage, onNavigate: (InfoPage?) -> Unit) {
 
 /** Required by Legal §1 and Brand §2.2 (Play blocker B2). The disclaimer must stay word for word. */
 @Composable
-fun AboutScreen(onPrivacy: () -> Unit, onLicenses: () -> Unit, onBack: () -> Unit) {
+fun AboutScreen(onPrivacy: () -> Unit, onLicenses: () -> Unit, onBack: () -> Unit, onLook: () -> Unit = {}) {
     InfoScaffold(stringResource(R.string.about_title), onBack) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Decorative: TalkBack reads the wordmark next to it.
@@ -92,6 +93,7 @@ fun AboutScreen(onPrivacy: () -> Unit, onLicenses: () -> Unit, onBack: () -> Uni
         Text(stringResource(R.string.about_disclaimer), style = MaterialTheme.typography.bodyLarge)
         RitmotuButton(stringResource(R.string.about_privacy), onPrivacy, Modifier.fillMaxWidth())
         RitmotuButton(stringResource(R.string.about_licenses), onLicenses, Modifier.fillMaxWidth())
+        RitmotuButton("Change look (Colorful or Light)", onLook, Modifier.fillMaxWidth())
     }
 }
 
