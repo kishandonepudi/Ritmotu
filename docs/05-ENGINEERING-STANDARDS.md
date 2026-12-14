@@ -26,7 +26,8 @@ Unit tests for logic, golden-byte tests for protocol framing and pairing hashes,
 - Read only the files you need. Use grep before you open whole files.
 - Show diffs, not whole files. Keep handoffs to the template only.
 - Never re-run a full build or test suite to "double check" when nothing has changed.
-- **One Gradle build at a time on the dev laptop (D-028).** Before running gradlew, wait until no other build is running (check for a GradleWrapperMain process). Close the emulator when you are not testing.
+- **One Gradle build at a time on the dev laptop (D-028).** Before running gradlew, wait until no other build is running (check for a GradleWrapperMain process).
+- **Real device only (D-040).** Run instrumented tests, installs and screenshots on the physical device connected over USB ADB. Never create or boot an emulator/AVD. If `adb devices` shows no physical device, stop and ask the owner to connect one.
 - Never paste long logs. Quote only the failing lines.
 
 ## PR template
