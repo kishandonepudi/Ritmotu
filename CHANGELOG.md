@@ -5,9 +5,9 @@ All notable changes to Ritmotu – TV Remote are recorded in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.3.0] - Unreleased
+## [1.0.0] - Unreleased
 
-Next release, versionCode 3. Notes and checklist: [docs/releases/0.3.0.md](docs/releases/0.3.0.md).
+First stable release, versionCode 4. Notes and checklist: [docs/releases/1.0.0.md](docs/releases/1.0.0.md).
 
 ### Changed
 - Pick a look on first launch: Colorful (the default) or Light. Both use dark-on-light or light-on-dark text that is easy to read, large type, and a border on every button and card. Change it any time in About.
