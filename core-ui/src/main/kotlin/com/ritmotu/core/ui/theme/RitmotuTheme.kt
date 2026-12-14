@@ -6,15 +6,16 @@ import androidx.compose.runtime.Composable
 /**
  * The Ritmotu Material 3 theme. Wrap every screen in it.
  *
- * Light only, whatever the system dark-mode setting (D-036): dark text on white and off-white, sized for
- * older eyes. Dynamic (wallpaper) color is off on purpose, so the checked contrast ratios always hold.
+ * Follows the [look] the user chose, not the system dark-mode setting. Dynamic (wallpaper) color is off
+ * on purpose, so the checked contrast ratios always hold.
  *
+ * @param look which palette to use.
  * @param content the themed UI.
  */
 @Composable
-fun RitmotuTheme(content: @Composable () -> Unit) {
+fun RitmotuTheme(look: RitmotuLook = RitmotuLook.COLORFUL, content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = ritmotuColorScheme,
+        colorScheme = if (look == RitmotuLook.LIGHT) ritmotuColorScheme else ritmotuColorfulScheme,
         typography = ritmotuTypography,
         shapes = ritmotuShapes,
         content = content

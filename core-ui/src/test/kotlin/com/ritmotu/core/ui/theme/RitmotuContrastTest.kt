@@ -1,11 +1,14 @@
 package com.ritmotu.core.ui.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import kotlin.math.pow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.Parameterized
 
 // Brand guide §3: text 7:1 (WCAG AAA, for older eyes), button borders 3:1 and 4.5:1 on the main grounds.
 private const val TEXT_MIN = 7.0
@@ -16,8 +19,16 @@ private const val BORDER_MAIN_MIN = 4.5
  * The "no white on white" rule: every colour pair the app draws text or borders with, measured with the
  * WCAG 2.x formula on plain sRGB values so it does not depend on Compose's own luminance code.
  */
-class RitmotuContrastTest {
-    private val s = ritmotuColorScheme
+@RunWith(Parameterized::class)
+class RitmotuContrastTest(private val name: String, private val s: ColorScheme) {
+    companion object {
+        @JvmStatic
+        @Parameterized.Parameters(name = "{0}")
+        fun looks() = listOf(
+            arrayOf("light", ritmotuColorScheme),
+            arrayOf("colorful", ritmotuColorfulScheme)
+        )
+    }
 
     /** Every ground that text or a button can sit on. */
     private val grounds = mapOf(
@@ -92,9 +103,10 @@ class RitmotuContrastTest {
     }
 
     @Test
-    fun schemeIsLight() {
-        assertTrue("background must be lighter than its text", luminance(s.background) > luminance(s.onBackground))
-        assertTrue("surface must be lighter than its text", luminance(s.surface) > luminance(s.onSurface))
+    fun groundsAndTextAreFarApart() {
+        val dark = name == "colorful"
+        assertTrue("$name background", (luminance(s.background) > luminance(s.onBackground)) != dark)
+        assertTrue("$name surface", (luminance(s.surface) > luminance(s.onSurface)) != dark)
     }
 
     private fun assertAllAtLeast(pairs: Map<String, Pair<Color, Color>>, min: Double) {
@@ -102,7 +114,7 @@ class RitmotuContrastTest {
             val ratio = contrast(pair.first, pair.second)
             if (ratio < min) "$name %.2f".format(ratio) else null
         }
-        assertTrue("below $min:1: $failures", failures.isEmpty())
+        assertTrue("$name below $min:1: $failures", failures.isEmpty())
     }
 
     private fun contrast(a: Color, b: Color): Double {

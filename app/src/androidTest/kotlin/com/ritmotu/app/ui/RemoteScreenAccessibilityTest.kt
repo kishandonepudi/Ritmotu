@@ -115,11 +115,11 @@ class RemoteScreenAccessibilityTest {
     fun touchpadToggleReportsItsState() {
         setScreen()
         composeRule.onAllNodesWithTag(TOUCHPAD_TAG).assertCountEquals(0)
-        composeRule.onNodeWithText("Use touchpad").performScrollTo()
+        composeRule.onNodeWithContentDescription("Use touchpad").performScrollTo()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "D-pad on"))
             .performClick()
         composeRule.onNodeWithTag(TOUCHPAD_TAG).assertExists()
-        composeRule.onNodeWithText("Use D-pad").performScrollTo()
+        composeRule.onNodeWithContentDescription("Use D-pad").performScrollTo()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Touchpad on"))
             .performClick()
         composeRule.onNodeWithContentDescription("OK").assertExists()
@@ -129,7 +129,7 @@ class RemoteScreenAccessibilityTest {
     fun savedTouchpadChoiceIsShownAndChangesAreReported() {
         setScreen(startOnTouchpad = true)
         composeRule.onNodeWithTag(TOUCHPAD_TAG).assertExists()
-        composeRule.onNodeWithText("Use D-pad").performScrollTo().performClick()
+        composeRule.onNodeWithContentDescription("Use D-pad").performScrollTo().performClick()
         composeRule.onAllNodesWithTag(TOUCHPAD_TAG).assertCountEquals(0)
         assertEquals(listOf(false), touchpadChoices)
     }

@@ -19,6 +19,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ritmotu.core.data.connection.ConnectionError
 import com.ritmotu.core.data.connection.ConnectionState
 import com.ritmotu.core.ui.theme.RitmotuTheme
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -66,10 +67,54 @@ class RemoteScreenSizesTest {
                 .assertIsDisplayed()
                 .assertHeightIsAtLeast(MIN_KEY)
         }
-        listOf("Retry", "TVs", "About", "Use touchpad").forEach { label ->
+        listOf("Retry", "TVs", "About").forEach { label ->
             composeRule.onNodeWithText(label).performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(MIN_KEY)
         }
         composeRule.onNodeWithTag(STATUS_TAG).performScrollTo().assertIsDisplayed()
+    }
+
+    // Every key fully on screen with no scrolling: the whole node, not a clipped sliver of it.
+    private fun assertFitsWithoutScrolling() {
+        Keys.forEach { name ->
+            val node = composeRule.onNodeWithContentDescription(name).assertIsDisplayed().fetchSemanticsNode()
+            assertEquals(name, node.size.height.toFloat(), node.boundsInRoot.height, 1f)
+        }
+    }
+
+    @Test
+    fun nordCe3LiteNeedsNoScrolling() {
+        show(411.dp, 914.dp)
+        assertFitsWithoutScrolling()
+    }
+
+    @Test
+    fun nordCe3LiteAtLargeFontNeedsNoScrolling() {
+        show(411.dp, 914.dp, fontScale = 1.3f)
+        assertFitsWithoutScrolling()
+    }
+
+    @Test
+    fun commonPhoneNeedsNoScrolling() {
+        show(360.dp, 740.dp)
+        assertFitsWithoutScrolling()
+    }
+
+    @Test
+    fun phoneLandscapeNeedsNoScrolling() {
+        show(860.dp, 411.dp)
+        assertFitsWithoutScrolling()
+    }
+
+    @Test
+    fun realmePadPortraitNeedsNoScrolling() {
+        show(686.dp, 1143.dp)
+        assertFitsWithoutScrolling()
+    }
+
+    @Test
+    fun realmePadLandscapeNeedsNoScrolling() {
+        show(1143.dp, 686.dp)
+        assertFitsWithoutScrolling()
     }
 
     @Test
@@ -118,7 +163,7 @@ class RemoteScreenSizesTest {
         val MIN_KEY = 64.dp
         val Keys = listOf(
             "Power", "Keyboard", "Mute", "Up", "Down", "Left", "Right", "OK", "Back", "Home", "Menu",
-            "Volume down", "Volume up", "Rewind", "Play or pause", "Fast forward"
+            "Volume down", "Volume up", "Rewind", "Play or pause", "Fast forward", "Use touchpad"
         )
     }
 }

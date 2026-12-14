@@ -120,7 +120,12 @@ fun RitmotuCard(
 }
 
 /** One button in a [RitmotuButtonRow]. */
-data class RowButton(val text: String, val onClick: () -> Unit, val primary: Boolean = false)
+data class RowButton(
+    val text: String,
+    val onClick: () -> Unit,
+    val primary: Boolean = false,
+    val enabled: Boolean = true
+)
 
 private val RowGap = 12.dp
 
@@ -145,11 +150,13 @@ fun RitmotuButtonRow(buttons: List<RowButton>, modifier: Modifier = Modifier) {
                 Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(RowGap)
             ) {
-                buttons.forEach { RitmotuButton(it.text, it.onClick, Modifier.weight(1f).fillMaxHeight(), it.primary) }
+                buttons.forEach {
+                    RitmotuButton(it.text, it.onClick, Modifier.weight(1f).fillMaxHeight(), it.primary, it.enabled)
+                }
             }
         } else {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RowGap)) {
-                buttons.forEach { RitmotuButton(it.text, it.onClick, Modifier.fillMaxWidth(), it.primary) }
+                buttons.forEach { RitmotuButton(it.text, it.onClick, Modifier.fillMaxWidth(), it.primary, it.enabled) }
             }
         }
     }

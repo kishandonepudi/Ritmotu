@@ -2,16 +2,15 @@ package com.ritmotu.app.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -89,42 +88,43 @@ fun RemoteScreen(
         }
     }
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        // Sized from the window rather than one phone; scrolls only when a large font makes it taller.
         BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding()) {
             val layout = remember(maxWidth, maxHeight) { remoteLayout(maxWidth, maxHeight) }
             Column(
-                Modifier
-                    .verticalScroll(rememberScrollState())
-                    .heightIn(min = maxHeight)
-                    .padding(horizontal = layout.gutter, vertical = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween
+                Modifier.fillMaxSize().padding(horizontal = layout.gutter, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Header(status, showRetry, onFind, onRetry, onAbout)
-                if (layout.twoPane) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(vertical = KeyGap),
-                        horizontalArrangement = Arrangement.spacedBy(PaneGap),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        NavPad(press, touchpad, onTouchpadChange, layout.padSize, Modifier.weight(1f))
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(KeyGap)) {
-                            KeyPanel(press, onKeyboard, layout.keyHeight, withPad = null)
-                        }
-                    }
-                } else {
-                    Column(
-                        Modifier.fillMaxWidth().padding(vertical = KeyGap),
-                        verticalArrangement = Arrangement.spacedBy(KeyGap),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        KeyPanel(press, onKeyboard, layout.keyHeight) {
-                            NavPad(press, touchpad, onTouchpadChange, layout.padSize)
+                Header(status, showRetry, onFind, onRetry, onAbout, wide = layout.twoPane)
+                // The keys get whatever the header leaves, so the remote fits the screen without scrolling.
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                    val body = remoteBody(layout.twoPane, maxWidth, maxHeight)
+                    Column(Modifier.verticalScroll(rememberScrollState()).height(body.height)) {
+                        if (layout.twoPane) {
+                            Row(
+                                Modifier.fillMaxSize(),
+                                horizontalArrangement = Arrangement.spacedBy(PaneGap),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                                    NavPad(press, touchpad, body.padSize)
+                                }
+                                Column(Modifier.weight(1f).fillMaxHeight(), Arrangement.spacedBy(KeyGap)) {
+                                    KeyPanel(press, onKeyboard, touchpad, onTouchpadChange, withPad = null)
+                                }
+                            }
+                        } else {
+                            Column(
+                                Modifier.fillMaxSize(),
+                                verticalArrangement = Arrangement.spacedBy(KeyGap),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                KeyPanel(press, onKeyboard, touchpad, onTouchpadChange) {
+                                    NavPad(press, touchpad, body.padSize)
+                                }
+                            }
                         }
                     }
                 }
-                // Part of the scrolling column, so it can never sit on top of a key.
-                VersionStamp(Modifier.align(Alignment.End))
             }
         }
     }
@@ -187,43 +187,79 @@ private fun errorText(tvName: String?, reason: ConnectionError, platform: TvPlat
 internal fun VersionStamp(modifier: Modifier = Modifier) {
     Text(
         "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-        modifier.padding(end = 24.dp, bottom = 8.dp).clearAndSetSemantics {},
+        modifier.clearAndSetSemantics {},
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodyMedium
     )
 }
 
+/** Wordmark, status and buttons; one row on wide windows, so a landscape phone keeps its height for keys. */
+@Suppress("LongParameterList")
 @Composable
-private fun Header(status: String, showRetry: Boolean, onFind: () -> Unit, onRetry: () -> Unit, onAbout: () -> Unit) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            // Decorative: TalkBack reads the wordmark next to it.
-            Image(painterResource(R.drawable.ic_brand_mark), null, Modifier.size(BrandTileSize))
-            Spacer(Modifier.width(BrandTileGap))
-            Text(
-                "Ritmotu",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = WordmarkTracking
-            )
+private fun Header(
+    status: String,
+    showRetry: Boolean,
+    onFind: () -> Unit,
+    onRetry: () -> Unit,
+    onAbout: () -> Unit,
+    wide: Boolean
+) {
+    val buttons = listOfNotNull(
+        RowButton("Retry", onRetry, primary = true).takeIf { showRetry },
+        RowButton("TVs", onFind),
+        RowButton(stringResource(R.string.about_open), onAbout)
+    )
+    if (wide) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Wordmark()
+                VersionStamp()
+            }
+            StatusLine(status, Modifier.weight(1f))
+            RitmotuButtonRow(buttons, Modifier.weight(1f).widthIn(max = HeaderButtonsMaxWidth))
         }
+    } else {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Wordmark()
+                Spacer(Modifier.weight(1f))
+                VersionStamp()
+            }
+            StatusLine(status)
+            RitmotuButtonRow(buttons, Modifier.widthIn(max = HeaderButtonsMaxWidth))
+        }
+    }
+}
+
+@Composable
+private fun Wordmark() {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        // Decorative: TalkBack reads the wordmark next to it.
+        Image(painterResource(R.drawable.ic_brand_mark), null, Modifier.size(BrandTileSize))
+        Spacer(Modifier.width(BrandTileGap))
         Text(
-            status,
-            // Polite live region: TalkBack reads each connection change, without the decorative dot.
-            Modifier.testTag(STATUS_TAG).semantics {
-                liveRegion = LiveRegionMode.Polite
-                contentDescription = status.removePrefix("● ")
-            },
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        RitmotuButtonRow(
-            listOfNotNull(
-                RowButton("Retry", onRetry, primary = true).takeIf { showRetry },
-                RowButton("TVs", onFind),
-                RowButton(stringResource(R.string.about_open), onAbout)
-            ),
-            Modifier.widthIn(max = HeaderButtonsMaxWidth)
+            "Ritmotu",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = WordmarkTracking
         )
     }
+}
+
+@Composable
+private fun StatusLine(status: String, modifier: Modifier = Modifier) {
+    Text(
+        status,
+        // Polite live region: TalkBack reads each connection change, without the decorative dot.
+        modifier.testTag(STATUS_TAG).semantics {
+            liveRegion = LiveRegionMode.Polite
+            contentDescription = status.removePrefix("● ")
+        },
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurface
+    )
 }
