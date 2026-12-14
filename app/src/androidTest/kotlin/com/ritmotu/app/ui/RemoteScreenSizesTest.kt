@@ -68,9 +68,9 @@ class RemoteScreenSizesTest {
                 .assertHeightIsAtLeast(MIN_KEY)
         }
         listOf("Retry", "TVs", "About").forEach { label ->
-            composeRule.onNodeWithText(label).performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(MIN_KEY)
+            composeRule.onNodeWithText(label).assertIsDisplayed().assertHeightIsAtLeast(MIN_KEY)
         }
-        composeRule.onNodeWithTag(STATUS_TAG).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag(STATUS_TAG).assertIsDisplayed()
     }
 
     // Every key fully on screen with no scrolling: the whole node, not a clipped sliver of it.
@@ -162,7 +162,8 @@ class RemoteScreenSizesTest {
     private companion object {
         val MIN_KEY = 64.dp
         val Keys = listOf(
-            "Power", "Keyboard", "Mute", "Up", "Down", "Left", "Right", "OK", "Back", "Home", "Menu",
+            "Power", "Assistant and search", "Keyboard", "Mute",
+            "Up", "Down", "Left", "Right", "OK", "Back", "Home", "Menu",
             "Volume down", "Volume up", "Rewind", "Play or pause", "Fast forward", "Use touchpad"
         )
     }

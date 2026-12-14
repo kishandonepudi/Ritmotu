@@ -73,7 +73,8 @@ object AdbCommandBuilder {
             RemoteKey.POWER to KeyEvent.KEYCODE_POWER,
             RemoteKey.PLAY_PAUSE to KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
             RemoteKey.REWIND to KeyEvent.KEYCODE_MEDIA_REWIND,
-            RemoteKey.FAST_FORWARD to KeyEvent.KEYCODE_MEDIA_FAST_FORWARD
+            RemoteKey.FAST_FORWARD to KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
+            RemoteKey.ASSISTANT to KeyEvent.KEYCODE_SEARCH
         )
 
     /** Android key code for [key]. */

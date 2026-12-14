@@ -36,7 +36,7 @@ private const val ARROW_SHARE = 0.28f
 private const val OK_SHARE = 0.34f
 
 /**
- * Power, Keyboard and the pad switch, then [withPad] if given (the phone layout), then the other rows.
+ * Power, Assistant, Keyboard and the pad switch, then [withPad] if given (the phone layout), then the other rows.
  * Rows share the height the caller gives them, so the keys grow with the screen instead of scrolling.
  */
 @Composable
@@ -49,6 +49,7 @@ internal fun ColumnScope.KeyPanel(
 ) {
     KeyRow {
         PadKey(PowerKey, press, Modifier.weight(1f).fillMaxHeight(), primary = true)
+        PadKey(AssistantKey, press, Modifier.weight(1f).fillMaxHeight())
         RitmotuKey("Keyboard", "Keyboard", onKeyboard, Modifier.weight(1f).fillMaxHeight())
         RitmotuKey(
             if (touchpad) "D-pad" else "Touchpad",
@@ -116,6 +117,9 @@ private fun ColumnScope.KeyRow(content: @Composable RowScope.() -> Unit) {
 
 private val PowerKey = Key("Power", RemoteKey.POWER)
 private val MuteKey = Key("Mute", RemoteKey.MUTE)
+
+// Search works on every TV and opens the assistant where the TV has one; the phone mic is not used.
+private val AssistantKey = Key("Assistant", RemoteKey.ASSISTANT, "Assistant and search")
 private val UpKey = Key("▲", RemoteKey.UP, "Up")
 private val DownKey = Key("▼", RemoteKey.DOWN, "Down")
 private val LeftKey = Key("◀", RemoteKey.LEFT, "Left")

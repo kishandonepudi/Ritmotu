@@ -74,7 +74,8 @@ class RemoteScreenAccessibilityTest {
     fun everyRemoteButtonHasASpokenLabel() {
         setScreen()
         listOf(
-            "Power", "Keyboard", "Mute", "Up", "Down", "Left", "Right", "OK", "Back", "Home", "Menu",
+            "Power", "Assistant and search", "Keyboard", "Mute",
+            "Up", "Down", "Left", "Right", "OK", "Back", "Home", "Menu",
             "Volume down", "Volume up", "Rewind", "Play or pause", "Fast forward"
         ).forEach { name ->
             composeRule.onNodeWithContentDescription(name).performScrollTo().assertHasClickAction()

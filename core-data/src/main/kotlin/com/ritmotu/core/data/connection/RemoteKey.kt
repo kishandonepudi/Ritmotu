@@ -16,5 +16,8 @@ enum class RemoteKey {
     POWER,
     PLAY_PAUSE,
     REWIND,
-    FAST_FORWARD
+    FAST_FORWARD,
+
+    /** Opens the TV's assistant and search screen. */
+    ASSISTANT
 }

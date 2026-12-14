@@ -17,7 +17,9 @@ message ControlFrame {
   ControlPingRequest ping_request = 8;
   ControlPingResponse ping_response = 9;
   ControlKeyInject key_inject = 10;
+  ControlImeKeyInject ime_key_inject = 20;
   ControlImeBatchEdit ime_batch_edit = 21;
+  ControlImeShowRequest ime_show_request = 22;
   ControlStart start = 40;
 }
 
@@ -89,4 +91,19 @@ message ControlImeText {
 // Sent by the TV when the session is ready for keys.
 message ControlStart {
   bool started = 1;
+}
+
+// The TV's view of the focused text field. Only the counter matters to us; the rest is skipped.
+message ControlTextFieldStatus {
+  int32 counter_field = 1;
+}
+
+// Sent by the TV as a text field gains focus or changes.
+message ControlImeKeyInject {
+  ControlTextFieldStatus text_field_status = 2;
+}
+
+// Sent by the TV when its on-screen keyboard opens.
+message ControlImeShowRequest {
+  ControlTextFieldStatus text_field_status = 2;
 }

@@ -28,9 +28,10 @@ class AdbCommandBuilderTest {
                 RemoteKey.POWER to 26,
                 RemoteKey.PLAY_PAUSE to 85,
                 RemoteKey.REWIND to 89,
-                RemoteKey.FAST_FORWARD to 90
+                RemoteKey.FAST_FORWARD to 90,
+                RemoteKey.ASSISTANT to 84
             )
-        assertEquals(15, RemoteKey.entries.size)
+        assertEquals(16, RemoteKey.entries.size)
         assertEquals(RemoteKey.entries.toSet(), golden.keys)
         golden.forEach { (key, code) ->
             assertEquals(key.name, code, AdbCommandBuilder.keyCode(key))
