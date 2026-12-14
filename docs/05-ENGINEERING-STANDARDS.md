@@ -39,6 +39,8 @@ Permissions/SDK/data change: none | describe (needs G3)
 ```
 
 ## Release
+Every release has its notes in `docs/releases/<versionName>.md` (CLAUDE.md rule 11): version table, Play "What's new" (≤ 500 characters), full notes, tests run and a pre-release checklist. Write them before the signed build, and link them from the CHANGELOG section.
+
 SemVer, `versionCode = major*10000+minor*100+patch`. Play App Signing, with the upload key kept in CI secrets. Tracks: internal → closed → production staged 10/50/100%. Halt the rollout if the crash-free rate drops below 99.5%.
 
 ## Pre-release cleanup (mandatory, D-025)
