@@ -146,7 +146,11 @@ class MainActivity : ComponentActivity() {
         onManual = viewModel::chooseManual,
         onSearchAgain = viewModel::openPicker,
         onAbout = onAbout,
-        onClearAll = viewModel::clearAllData
+        onClearAll = viewModel::clearAllData,
+        onInfo = { entry ->
+            // Show info popup with full details
+            showInfoDialog(entry)
+        }
     )
 
     // Reconnects pause while the screen is hidden and retry at once when it is back (ADR-0004).

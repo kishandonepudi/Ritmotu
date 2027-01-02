@@ -14,9 +14,11 @@ import androidx.compose.runtime.Composable
  */
 @Composable
 fun RitmotuTheme(look: RitmotuLook = RitmotuLook.COLORFUL, content: @Composable () -> Unit) {
+    val colorScheme = if (look == RitmotuLook.LIGHT) ritmotuColorScheme else ritmotuColorfulScheme
+    val typography = if (look == RitmotuLook.LIGHT) ritmotuTypographyAdult else ritmotuTypographyNormal
     MaterialTheme(
-        colorScheme = if (look == RitmotuLook.LIGHT) ritmotuColorScheme else ritmotuColorfulScheme,
-        typography = ritmotuTypography,
+        colorScheme = colorScheme,
+        typography = typography,
         shapes = ritmotuShapes,
         content = content
     )

@@ -248,7 +248,35 @@ class RemoteViewModel @Inject constructor(
 
     fun cancelPairing() {
         gateway.cancelPairing()
-        mutableUi.update { it.copy(pairing = null) }
+        val c = connection
+        // If we never connected, drop the session and return to the picker instead of leaving a useless remote screen.
+        if (c?.state?.value != ConnectionState.Connected) {
+            sessionJob?.cancel()
+            c?.let { viewModelScope.launch { it.disconnect() } }
+            connection = null
+            current = null
+            mutableUi.update {
+                it.copy(
+                    tvName = null,
+                    currentId = null,
+                    platform = null,
+                    pairing = null,
+                    reconnecting = false,
+                    connection = ConnectionState.Disconnected,
+                    pickerOpen = true,
+                    scanning = true
+                )
+            }
+            // Start scanning immediately
+            scanJob?.cancel()
+            scanJob = viewModelScope.launch {
+                gateway.scan()
+                    .onCompletion { mutableUi.update { it.copy(scanning = false) } }
+                    .collect { list -> mutableUi.update { it.copy(found = list) } }
+            }
+        } else {
+            mutableUi.update { it.copy(pairing = null) }
+        }
     }
 
     override fun onCleared() {

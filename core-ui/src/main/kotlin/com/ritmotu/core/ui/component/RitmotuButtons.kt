@@ -30,6 +30,9 @@ import androidx.compose.ui.unit.dp
 /** Every tappable thing is at least this tall, well above the 48 dp minimum, for older hands. */
 val MinTouchHeight = 64.dp
 
+/** Smaller touch height for normal (medium) theme. */
+val MinTouchHeightNormal = 32.dp
+
 /** Borders stay visible on light backgrounds, so every control reads as a button at a glance. */
 val ControlBorder = 2.dp
 
@@ -58,10 +61,12 @@ fun RitmotuButton(
     val label = @Composable {
         Text(text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
     }
+    val minTouchHeight = if (MaterialTheme.typography.bodyLarge.fontSize.value >= 18f) MinTouchHeight else MinTouchHeightNormal
+
     if (primary) {
         Button(
             onClick = onClick,
-            modifier = modifier.heightIn(min = MinTouchHeight),
+            modifier = modifier.heightIn(min = minTouchHeight),
             enabled = enabled,
             shape = shape,
             border = BorderStroke(ControlBorder, border),
@@ -74,7 +79,7 @@ fun RitmotuButton(
     } else {
         OutlinedButton(
             onClick = onClick,
-            modifier = modifier.heightIn(min = MinTouchHeight),
+            modifier = modifier.heightIn(min = minTouchHeight),
             enabled = enabled,
             shape = shape,
             border = BorderStroke(ControlBorder, border),

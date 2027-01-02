@@ -1,5 +1,6 @@
 package com.ritmotu.app.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -10,12 +11,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -32,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -40,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ritmotu.app.remote.SavedTv
 import com.ritmotu.core.data.connection.TvPlatform
@@ -64,7 +69,8 @@ class HomeActions(
     val onManual: (String, TvPlatform) -> Boolean,
     val onSearchAgain: () -> Unit,
     val onAbout: () -> Unit,
-    val onClearAll: () -> Unit
+    val onClearAll: () -> Unit,
+    val onInfo: (TvEntry) -> Unit
 )
 
 /** The TV list: saved TVs (F8/F11), TVs found on the Wi-Fi (F1) and a manual IP address (F2). */
@@ -84,12 +90,12 @@ fun HomeScreen(
     val item = Modifier.widthIn(max = MaxContentWidth).fillMaxWidth()
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         // Title and buttons stay put and only the TV list moves, when it is long. A huge font on a short
-        // screen leaves no room for that, so there everything goes into the one scrolling list instead.
+        // screen leaves no room for that, so everything goes into the one scrolling list instead.
         BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding().padding(16.dp)) {
             val fixed = maxHeight >= FixedLayoutMinHeight * LocalDensity.current.fontScale.coerceAtLeast(1f)
             val top: @Composable () -> Unit = {
                 Heading("Choose your TV", item, MaterialTheme.typography.headlineSmall)
-                ScanStatus(scanning, lists.found.isEmpty(), item)
+                ScanStatus(scanning, lists.entries.isEmpty(), item)
             }
             val buttons: @Composable () -> Unit = {
                 HomeButtons(scanning, actions, item, onAdd = { addingByIp = true }, onClear = { confirmClear = true })
@@ -110,13 +116,17 @@ fun HomeScreen(
                             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { top() }
                         }
                     }
-                    if (lists.saved.isNotEmpty()) {
-                        item(key = "saved-title") { Heading("Your TVs", item) }
-                        tvCards(lists.saved, item, actions, { renamingId = it.id }, { forgettingId = it.id })
-                    }
-                    if (lists.found.isNotEmpty()) {
-                        item(key = "found-title") { Heading("TVs found on your Wi-Fi", item) }
-                        tvCards(lists.found, item, actions, onRename = {}, onForget = {})
+                    if (lists.entries.isNotEmpty()) {
+                        // Show entries in unified sorted order (connected > available > saved > new)
+                        items(lists.entries, key = { it.key }) { entry ->
+                            TvCard(
+                            entry,
+                            item,
+                            actions,
+                            onRename = { renamingId = entry.saved?.id },
+                            onForget = { forgettingId = entry.saved?.id }
+                        )
+                        }
                     }
                     if (!fixed) item(key = "buttons") { buttons() }
                 }
@@ -175,22 +185,12 @@ private fun HomeDialogs(
     }
 }
 
-private fun LazyListScope.tvCards(
-    entries: List<TvEntry>,
-    modifier: Modifier,
-    actions: HomeActions,
-    onRename: (SavedTv) -> Unit,
-    onForget: (SavedTv) -> Unit
-) {
-    items(entries, key = { it.key }) { entry -> TvCard(entry, modifier, actions, onRename, onForget) }
-}
-
 @Composable
 private fun Heading(text: String, modifier: Modifier, style: TextStyle = MaterialTheme.typography.titleLarge) {
     Text(text, modifier.semantics { heading() }, style = style, fontWeight = FontWeight.Bold)
 }
 
-/** Name first and large; type, address and status on their own lines, so same-named TVs differ by IP. */
+/** Name first and large; a compact status chip. Full details (type, IP) are in the info popup. */
 @Composable
 private fun TvCard(
     entry: TvEntry,
@@ -205,14 +205,60 @@ private fun TvCard(
         selected = entry.status == TvStatus.CONNECTED,
         onClick = { actions.onConnect(entry) }
     ) {
-        Text(entry.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text(entry.type, style = MaterialTheme.typography.bodyLarge)
-        Text(entry.ip, style = MaterialTheme.typography.bodyLarge)
-        Text(entry.status.text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Name only; truncate with ellipsis so the row stays compact.
+            Text(
+                text = entry.title,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            // Status chip (color dot + text) without full details
+            Column(
+                horizontalAlignment = Alignment.End,
+                modifier = Modifier.padding(start = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                val badgeColor = when (entry.status) {
+                    TvStatus.CONNECTED -> MaterialTheme.colorScheme.primary
+                    TvStatus.AVAILABLE -> MaterialTheme.colorScheme.tertiary
+                    TvStatus.SAVED -> MaterialTheme.colorScheme.outline
+                    TvStatus.NEW -> MaterialTheme.colorScheme.secondary
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(badgeColor)
+                    )
+                    Text(
+                        text = entry.status.text,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = badgeColor
+                    )
+                }
+            }
+        }
+        // Info popup for full details when needed
         if (saved != null) {
             RitmotuButtonRow(
-                listOf(RowButton("Rename", { onRename(saved) }), RowButton("Forget", { onForget(saved) })),
-                Modifier.padding(top = 12.dp)
+                listOf(
+                    RowButton("Info", onClick = { actions.onInfo(entry) }),
+                    RowButton("Rename", onClick = { onRename(saved) }),
+                    RowButton("Forget", onClick = { onForget(saved) })
+                ),
+                Modifier.padding(top = 8.dp)
             )
         }
     }
