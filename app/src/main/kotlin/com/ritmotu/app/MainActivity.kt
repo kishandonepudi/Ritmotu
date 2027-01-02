@@ -148,8 +148,7 @@ class MainActivity : ComponentActivity() {
         onAbout = onAbout,
         onClearAll = viewModel::clearAllData,
         onInfo = { entry ->
-            // Show info popup with full details
-            showInfoDialog(entry)
+            // Info popup removed; full details shown on card.
         }
     )
 
